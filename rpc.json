@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-02T00:00:00Z",
+  "failoverPolicy": {
+    "requestTimeoutMs": 6000,
+    "maxRetriesPerEndpoint": 1,
+    "circuitBreakerCooldownMs": 60000
+  },
+  "networks": {
+    "equinox_l1": {
+      "name": "Equinox Core Mainnet",
+      "type": "utxo_layer1",
+      "symbol": "EQX",
+      "decimals": 8,
+      "networkId": "equinox-mainnet",
+      "primary": "https://rpc.equinoxfoundation.org/v1",
+      "fallbacks": [
+        "https://rpc-eu.equinoxfoundation.org/v1",
+        "https://rpc-sg.equinoxfoundation.org/v1"
+      ],
+      "explorerUrl": "https://explorer.equinoxfoundation.org"
+    },
+    "ethereum": {
+      "name": "Ethereum Mainnet",
+      "type": "evm",
+      "chainId": 1,
+      "chainIdHex": "0x1",
+      "symbol": "ETH",
+      "decimals": 18,
+      "primary": "https://ethereum-rpc.publicnode.com",
+      "fallbacks": [
+        "https://eth.llamarpc.com",
+        "https://rpc.ankr.com/eth",
+        "https://cloudflare-eth.com"
+      ],
+      "explorerUrl": "https://etherscan.io"
+    },
+    "bsc": {
+      "name": "BNB Smart Chain",
+      "type": "evm",
+      "chainId": 56,
+      "chainIdHex": "0x38",
+      "symbol": "BNB",
+      "decimals": 18,
+      "primary": "https://bsc-rpc.publicnode.com",
+      "fallbacks": [
+        "https://bsc-dataseed.bnbchain.org",
+        "https://bsc-dataseed1.defibit.io",
+        "https://rpc.ankr.com/bsc"
+      ],
+      "explorerUrl": "https://bscscan.com"
+    },
+    "polygon": {
+      "name": "Polygon PoS Mainnet",
+      "type": "evm",
+      "chainId": 137,
+      "chainIdHex": "0x89",
+      "symbol": "POL",
+      "decimals": 18,
+      "primary": "https://polygon-bor-rpc.publicnode.com",
+      "fallbacks": [
+        "https://polygon-rpc.com",
+        "https://rpc.ankr.com/polygon"
+      ],
+      "explorerUrl": "https://polygonscan.com"
+    }
+  }
+}

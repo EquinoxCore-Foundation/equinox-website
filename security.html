@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Architecture | Equinox Foundation &amp; Equinox Super Wallet</title>
+  <meta name="description" content="Cryptographic security architecture of Equinox Super Wallet: BIP-39, BIP-44 EVM parity, PBKDF2-HMAC-SHA256 + AES-GCM local vault, fail-closed verification, and bug bounty.">
+  <meta name="theme-color" content="#070B14">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="Equinox Foundation Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-eqx-gold" x1="4" y1="4" x2="26" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FCD34D" />
+              <stop offset="100%" stop-color="#F5B731" />
+            </linearGradient>
+            <linearGradient id="nav-eqx-cyan" x1="14" y1="8" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#06D6E0" />
+              <stop offset="100%" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+          <path d="M10.5 18.5C10.5 13.2533 14.7533 9 20 9C24.2054 9 27.7722 11.7324 29.0273 15.5174" stroke="url(#nav-eqx-gold)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M29.5 21.5C29.5 26.7467 25.2467 31 20 31C15.7946 31 12.2278 28.2676 10.9727 24.4826" stroke="url(#nav-eqx-cyan)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M12 20H28" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" />
+          <circle cx="20" cy="20" r="3" fill="url(#nav-eqx-gold)" />
+          <circle cx="29.5" cy="15.5" r="1.75" fill="#06D6E0" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Equinox Foundation</span>
+          <span class="brand-sub">Super Wallet &amp; Core L1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" data-nav-link>Wallet</a></li>
+          <li><a href="security.html" data-nav-link>Security</a></li>
+          <li><a href="about.html" data-nav-link>About</a></li>
+          <li><a href="privacy.html" data-nav-link>Privacy</a></li>
+          <li><a href="terms.html" data-nav-link>Terms</a></li>
+          <li><a href="contact.html" data-nav-link>Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-cta" href="index.html#downloads">Get Wallet</a>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer" data-nav-toggle>
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" data-mobile-drawer>
+    <ul class="mobile-drawer-list">
+      <li><a href="index.html" data-nav-link>Wallet</a></li>
+      <li><a href="security.html" data-nav-link>Security Architecture</a></li>
+      <li><a href="about.html" data-nav-link>About Equinox Foundation</a></li>
+      <li><a href="privacy.html" data-nav-link>Privacy Policy</a></li>
+      <li><a href="terms.html" data-nav-link>Terms &amp; Conditions</a></li>
+      <li><a href="contact.html" data-nav-link>Contact &amp; Support</a></li>
+    </ul>
+    <a class="btn btn-primary" style="width: 100%;" href="index.html#downloads">Download Equinox Super Wallet</a>
+  </div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-emerald">Defense-in-Depth Cryptography</span>
+        <h1>Security Architecture</h1>
+        <p class="section-lead" style="max-width: 70ch;">
+          Equinox Super Wallet is engineered around strict client-side cryptographic isolation, deterministic industry
+          standards, and fail-closed verification—ensuring zero server-side key exposure.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-2">
+          <article class="card card-gold">
+            <span class="badge badge-gold" style="margin-bottom: 0.75rem;">Mnemonic Standard</span>
+            <h2 class="card-title">BIP-39 12-Word Entropy &amp; Checksum</h2>
+            <p class="card-text">
+              Recovery phrases are generated locally from <code>128 bits</code> of CSPRNG hardware/platform entropy
+              (WebCrypto <code>crypto.getRandomValues</code> or Android <code>SecureRandom</code>), appended with a
+              <code>4-bit SHA-256</code> checksum and mapped to the canonical 2,048-word BIP-39 English wordlist.
+            </p>
+            <p class="card-text" style="margin-top: 0.75rem;">
+              Standardization guarantees interoperability: users can verify or recover wallets across any compliant
+              BIP-39 hardware or software wallet without vendor lock-in.
+            </p>
+          </article>
+
+          <article class="card card-cyan">
+            <span class="badge badge-cyan" style="margin-bottom: 0.75rem;">Hierarchical Derivation</span>
+            <h2 class="card-title">BIP-44 EVM Parity (<code>m/44'/60'/0'/0/0</code>)</h2>
+            <p class="card-text">
+              EVM accounts derive deterministically from the master seed using standard BIP-32/BIP-44 path
+              <code>m/44'/60'/0'/0/0</code> across Ethereum (Chain ID <code>1</code>), BNB Smart Chain (<code>56</code>),
+              and Polygon (<code>137</code>).
+            </p>
+            <p class="card-text" style="margin-top: 0.75rem;">
+              Equinox Core (EQX) UTXO Layer-1 keys are derived along their dedicated deterministic coin-type branch from
+              the same user-controlled master seed, unifying multi-chain backup under one 12-word phrase.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-cyan" style="margin-bottom: 0.75rem;">Vault Encryption at Rest</span>
+            <h2 class="card-title">PBKDF2-HMAC-SHA256 + AES-GCM</h2>
+            <p class="card-text">
+              Plaintext mnemonic phrases and private keys are never persisted to disk. Local storage holds only an
+              authenticated ciphertext envelope protected by:
+            </p>
+            <ul class="roadmap-list" style="margin-top: 0.75rem;">
+              <li><strong>Key Derivation:</strong> <code>PBKDF2-HMAC-SHA256</code> with a unique per-vault cryptographic random salt and high iteration count to resist offline brute-force attacks.</li>
+              <li><strong>Authenticated Cipher:</strong> <code>AES-256-GCM</code> with a fresh 96-bit random IV per write, guaranteeing both confidentiality and tamper-detection integrity tags.</li>
+              <li><strong>Session Isolation:</strong> Decrypted keys live ephemerally in unlocked worker/process memory and are cleared upon lock or inactivity timeout.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="badge badge-emerald" style="margin-bottom: 0.75rem;">Zero Custody Guarantee</span>
+            <h2 class="card-title">Zero-Server Key Storage</h2>
+            <p class="card-text">
+              Equinox Foundation operates <strong>zero custodial databases, zero seed-backup servers, and zero
+              key-escrow endpoints</strong>. All transaction signing occurs exclusively on the client device before raw
+              signed payloads are dispatched to RPC nodes.
+            </p>
+            <p class="card-text" style="margin-top: 0.75rem;">
+              When users optionally onboard via <strong>Web3Auth</strong>, distributed MPC/threshold key shares remain
+              outside Equinox servers, preserving self-custodial architecture.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="legal-card">
+          <section class="legal-section">
+            <h2>Fail-Closed Verification &amp; Signing Controls</h2>
+            <p>
+              Equinox Super Wallet enforces fail-closed security invariants across dApp messaging, transaction signing,
+              and remote network configuration:
+            </p>
+            <ul>
+              <li>
+                <strong>Strict Origin Binding &amp; Permissioned Accounts:</strong> Decentralized applications cannot
+                read account addresses or request signatures without explicit per-origin user approval.
+              </li>
+              <li>
+                <strong>Pre-Sign Payload Inspection:</strong> Every transfer, ERC-20 token approval, swap, or typed data
+                signature (EIP-712) halts execution until the user inspects destination address, network ID, value, and
+                estimated fee and manually confirms.
+              </li>
+              <li>
+                <strong>Fail-Closed Remote RPC Failover (<a href="rpc.json">rpc.json</a>):</strong> Remote endpoint
+                updates reject non-HTTPS URLs, malformed JSON schemas, or mismatched <code>chainId</code> responses
+                before switching providers—preventing silent chain-ID spoofing or MITM downgrade.
+              </li>
+              <li>
+                <strong>Zero Remote Code Execution:</strong> Browser extension builds adhere to Manifest V3 CSP rules,
+                executing only bundled, store-reviewed scripts.
+              </li>
+            </ul>
+
+            <pre aria-label="Cryptographic Vault Envelope Reference">{
+  "kdf": "PBKDF2-HMAC-SHA256",
+  "kdfParams": { "saltBytes": 32, "hash": "SHA-256" },
+  "cipher": "AES-256-GCM",
+  "ivBytes": 12,
+  "evmDerivationPath": "m/44'/60'/0'/0/0",
+  "serverKeyStorage": false
+}</pre>
+          </section>
+
+          <section class="legal-section" id="disclosure">
+            <h2>Responsible Disclosure &amp; Bug Bounty Program</h2>
+            <p>
+              Equinox Foundation welcomes collaboration from independent security researchers, cryptographers, and
+              auditors. If you discover a vulnerability affecting Equinox Super Wallet, Equinox Core (EQX), or our
+              infrastructure, please report it responsibly before public disclosure.
+            </p>
+
+            <h3>In-Scope Targets</h3>
+            <ul>
+              <li>Mnemonic generation, key derivation, vault encryption, and memory lifecycle in Equinox Super Wallet.</li>
+              <li>dApp provider isolation, transaction signing confirmation bypasses, or XSS/CSP vulnerabilities.</li>
+              <li>Equinox Core (EQX) Layer-1 Rust node consensus, UTXO validation, or P2P/RPC denial-of-service vectors.</li>
+            </ul>
+
+            <h3>Safe Harbor &amp; Submission Guidelines</h3>
+            <p>
+              We commit not to pursue legal action against researchers who conduct good-faith testing solely against
+              their own wallets/testnets, avoid exfiltrating third-party data, and provide reasonable remediation time
+              prior to disclosure.
+            </p>
+            <div class="copy-box">
+              <span class="copy-value">security@equinoxfoundation.org</span>
+              <button class="copy-btn" type="button" data-copy="security@equinoxfoundation.org">Copy Security Email</button>
+            </div>
+            <p style="margin-bottom: 0; font-size: 0.92rem; color: var(--text-muted);">
+              Include reproduction steps, affected component/version, impact assessment, and proof-of-concept details.
+              Security reports are triaged with priority ahead of standard support SLAs.
+            </p>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="assets/logo.svg" alt="Equinox Foundation Emblem" width="34" height="34">
+            <span class="brand-text">
+              <span class="brand-name">Equinox Foundation</span>
+              <span class="brand-sub">Non-Custodial Web3 Infrastructure</span>
+            </span>
+          </a>
+          <p class="footer-desc">
+            Stewarding the Equinox Core (EQX) Layer-1 protocol and Equinox Super Wallet. 100% self-custodial software;
+            users retain sole control and responsibility over recovery phrases and private keys.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Platform</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Equinox Super Wallet</a></li>
+            <li><a href="index.html#downloads">Browser &amp; Mobile Downloads</a></li>
+            <li><a href="security.html">Security Architecture</a></li>
+            <li><a href="rpc.json">Remote RPC Config (JSON)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Organization</h3>
+          <ul class="footer-links">
+            <li><a href="about.html">About Equinox Foundation</a></li>
+            <li><a href="about.html#roadmap">Development Roadmap</a></li>
+            <li><a href="contact.html">Contact &amp; Support</a></li>
+            <li><a href="security.html#disclosure">Bug Bounty &amp; Disclosure</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Legal &amp; Compliance</h3>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="privacy.html#third-party">Third-Party Disclosures</a></li>
+            <li><a href="terms.html#risk-disclosure">Risk &amp; Regulatory Notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Equinox Foundation. All rights reserved. Operational Presence: India.</span>
+        <span class="footer-disclaimer">
+          Equinox Super Wallet is non-custodial software and does not provide financial, investment, tax, or legal advice.
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>

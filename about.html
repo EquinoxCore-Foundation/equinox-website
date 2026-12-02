@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Equinox Foundation | Mission, Equinox Core (EQX) &amp; Roadmap</title>
+  <meta name="description" content="Learn about Equinox Foundation's mission, Equinox Core Rust Layer-1 UTXO protocol, Equinox Super Wallet, and our transparent v1.0 to v2.0 product roadmap.">
+  <meta name="theme-color" content="#070B14">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="Equinox Foundation Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-eqx-gold" x1="4" y1="4" x2="26" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FCD34D" />
+              <stop offset="100%" stop-color="#F5B731" />
+            </linearGradient>
+            <linearGradient id="nav-eqx-cyan" x1="14" y1="8" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#06D6E0" />
+              <stop offset="100%" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+          <path d="M10.5 18.5C10.5 13.2533 14.7533 9 20 9C24.2054 9 27.7722 11.7324 29.0273 15.5174" stroke="url(#nav-eqx-gold)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M29.5 21.5C29.5 26.7467 25.2467 31 20 31C15.7946 31 12.2278 28.2676 10.9727 24.4826" stroke="url(#nav-eqx-cyan)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M12 20H28" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" />
+          <circle cx="20" cy="20" r="3" fill="url(#nav-eqx-gold)" />
+          <circle cx="29.5" cy="15.5" r="1.75" fill="#06D6E0" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Equinox Foundation</span>
+          <span class="brand-sub">Super Wallet &amp; Core L1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" data-nav-link>Wallet</a></li>
+          <li><a href="security.html" data-nav-link>Security</a></li>
+          <li><a href="about.html" data-nav-link>About</a></li>
+          <li><a href="privacy.html" data-nav-link>Privacy</a></li>
+          <li><a href="terms.html" data-nav-link>Terms</a></li>
+          <li><a href="contact.html" data-nav-link>Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-cta" href="index.html#downloads">Get Wallet</a>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer" data-nav-toggle>
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" data-mobile-drawer>
+    <ul class="mobile-drawer-list">
+      <li><a href="index.html" data-nav-link>Wallet</a></li>
+      <li><a href="security.html" data-nav-link>Security Architecture</a></li>
+      <li><a href="about.html" data-nav-link>About Equinox Foundation</a></li>
+      <li><a href="privacy.html" data-nav-link>Privacy Policy</a></li>
+      <li><a href="terms.html" data-nav-link>Terms &amp; Conditions</a></li>
+      <li><a href="contact.html" data-nav-link>Contact &amp; Support</a></li>
+    </ul>
+    <a class="btn btn-primary" style="width: 100%;" href="index.html#downloads">Download Equinox Super Wallet</a>
+  </div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <span class="badge badge-gold">Organization &amp; Protocol Stewardship</span>
+        <h1>About Equinox Foundation</h1>
+        <p class="section-lead" style="max-width: 72ch;">
+          Building transparent, non-custodial digital asset infrastructure anchored in India—uniting a Rust-native
+          Layer-1 UTXO ledger with institutional-grade multi-chain self-custody.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-2">
+          <article class="card card-gold">
+            <span class="section-eyebrow">Our Mission</span>
+            <h2 class="card-title" style="font-size: 1.45rem;">Verifiable Self-Custody Without Complexity</h2>
+            <p class="card-text" style="color: var(--text-secondary);">
+              Equinox Foundation exists to advance open, auditable financial infrastructure where users never have to
+              surrender cryptographic sovereignty to participate in global digital economies.
+            </p>
+            <p class="card-text" style="margin-top: 0.85rem;">
+              We believe compliance-ready software and strict user privacy are complementary: fiat on-ramps and identity
+              verification belong with licensed payment partners, while key generation, vault encryption, and transaction
+              signing remain 100% on the user's own device.
+            </p>
+          </article>
+
+          <article class="card card-cyan">
+            <span class="section-eyebrow">Dual-Pillar Ecosystem</span>
+            <h2 class="card-title" style="font-size: 1.45rem;">Equinox Core (EQX) &amp; Equinox Super Wallet</h2>
+            <p class="card-text" style="color: var(--text-secondary);">
+              <strong>Equinox Core (EQX):</strong> A Rust-implemented Layer-1 UTXO blockchain engineered for memory
+              safety, deterministic validation, and a strictly enforced fixed cap of <strong>21,000,000 EQX</strong>.
+            </p>
+            <p class="card-text" style="margin-top: 0.85rem;">
+              <strong>Equinox Super Wallet:</strong> The flagship multi-chain client bridging Equinox Core (EQX) with
+              Ethereum, BNB Smart Chain, and Polygon under a single BIP-39 / BIP-44 non-custodial vault, complete with
+              built-in swaps and licensed UPI/Card access.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight" id="roadmap">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-eyebrow">Transparent Execution</span>
+          <h2 class="section-title">Development Roadmap</h2>
+          <p class="section-lead">
+            Public milestones focused on store compliance, cryptographic hardening, and institutional hardware
+            interoperability.
+          </p>
+        </div>
+
+        <div class="roadmap-grid">
+          <article class="card roadmap-card card-gold">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+              <span class="badge badge-gold">Phase 1 &middot; v1.0</span>
+              <span class="badge badge-emerald">Current Milestone</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0;">Store Launch &amp; Core Parity</h3>
+            <ul class="roadmap-list">
+              <li>Chrome Web Store (MV3), Mozilla Firefox Add-ons, and Android APK / Play Store release packages.</li>
+              <li>Non-custodial BIP-39 12-word vault with PBKDF2-HMAC-SHA256 + AES-GCM encryption.</li>
+              <li>Equinox Core (EQX) Layer-1 + EVM parity (Ethereum, BSC, Polygon) with remote <code>rpc.json</code> failover.</li>
+              <li>Licensed Onmeta &amp; Transak UPI/Card on-ramps and optional Web3Auth social onboarding.</li>
+            </ul>
+          </article>
+
+          <article class="card roadmap-card card-cyan">
+            <div>
+              <span class="badge badge-cyan">Phase 2 &middot; v1.5</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0;">Ecosystem Growth &amp; Routing</h3>
+            <ul class="roadmap-list">
+              <li>Multi-account portfolio management, address book, and human-readable transaction decoding.</li>
+              <li>Expanded DEX swap liquidity aggregation with deterministic slippage guardrails.</li>
+              <li>Biometric hardware-keystore unlock on Android (StrongBox / TEE integration).</li>
+              <li>Enhanced Equinox Core block explorer telemetry and automated RPC latency scoring.</li>
+            </ul>
+          </article>
+
+          <article class="card roadmap-card">
+            <div>
+              <span class="badge">Phase 3 &middot; v2.0</span>
+            </div>
+            <h3 class="card-title" style="margin-bottom: 0;">Institutional &amp; Hardware Support</h3>
+            <ul class="roadmap-list">
+              <li>Native Ledger &amp; Trezor hardware wallet signing over WebHID / USB / Bluetooth.</li>
+              <li>Air-gapped QR code transaction signing workflows for cold-storage treasuries.</li>
+              <li>Multi-signature &amp; threshold policy templates for EQX Layer-1 and EVM accounts.</li>
+              <li>Independent third-party cryptographic security audits and reproducible build verification.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="partner-strip">
+          <div class="partner-item">
+            <strong>Operational Presence: India</strong>
+            <span>Governed under Indian law with global open-source and multi-chain ecosystem collaboration.</span>
+          </div>
+          <div class="partner-item">
+            <strong>Compliance-First Architecture</strong>
+            <span>Full documentation prepared for Chrome Web Store, Google Play Store, Web3Auth, Onmeta, and Transak reviews.</span>
+          </div>
+          <div class="partner-item">
+            <strong>Direct Accountability</strong>
+            <span>Reach our engineering or compliance team directly via <a href="contact.html">Contact &amp; Support</a>.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="assets/logo.svg" alt="Equinox Foundation Emblem" width="34" height="34">
+            <span class="brand-text">
+              <span class="brand-name">Equinox Foundation</span>
+              <span class="brand-sub">Non-Custodial Web3 Infrastructure</span>
+            </span>
+          </a>
+          <p class="footer-desc">
+            Stewarding the Equinox Core (EQX) Layer-1 protocol and Equinox Super Wallet. 100% self-custodial software;
+            users retain sole control and responsibility over recovery phrases and private keys.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Platform</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Equinox Super Wallet</a></li>
+            <li><a href="index.html#downloads">Browser &amp; Mobile Downloads</a></li>
+            <li><a href="security.html">Security Architecture</a></li>
+            <li><a href="rpc.json">Remote RPC Config (JSON)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Organization</h3>
+          <ul class="footer-links">
+            <li><a href="about.html">About Equinox Foundation</a></li>
+            <li><a href="about.html#roadmap">Development Roadmap</a></li>
+            <li><a href="contact.html">Contact &amp; Support</a></li>
+            <li><a href="security.html#disclosure">Bug Bounty &amp; Disclosure</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Legal &amp; Compliance</h3>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="privacy.html#third-party">Third-Party Disclosures</a></li>
+            <li><a href="terms.html#risk-disclosure">Risk &amp; Regulatory Notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Equinox Foundation. All rights reserved. Operational Presence: India.</span>
+        <span class="footer-disclaimer">
+          Equinox Super Wallet is non-custodial software and does not provide financial, investment, tax, or legal advice.
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+</body>
+</html>
