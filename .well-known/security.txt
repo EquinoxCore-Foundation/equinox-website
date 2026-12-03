@@ -1,0 +1,6 @@
+Contact: mailto:equinoxcore.official@gmail.com
+Contact: https://github.com/EquinoxCore-Foundation/equinox-core/security/advisories/new
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en, bn
+Policy: https://equinoxcore-foundation.github.io/equinox-website/security.html
+Acknowledgments: https://equinoxcore-foundation.github.io/equinox-website/security.html#hall-of-fame

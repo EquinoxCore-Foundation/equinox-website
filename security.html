@@ -228,7 +228,121 @@
     </section>
   </main>
 
-  <footer class="site-footer">
+  
+<!-- ==================== BUG BOUNTY & HALL OF FAME ==================== -->
+<style>
+  .eqx-bounty-wrap { max-width: 1100px; margin: 3.5rem auto; padding: 0 1.25rem; color: #E2E8F0; }
+  .eqx-bounty-card { background: #0F172A; border: 1px solid rgba(148,163,184,0.18); border-radius: 14px; padding: 2rem; margin-bottom: 2rem; }
+  .eqx-bounty-badge { display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #F5B731; background: rgba(245,183,49,0.12); border: 1px solid rgba(245,183,49,0.35); padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 0.85rem; }
+  .eqx-bounty-title { font-size: 1.75rem; margin: 0 0 0.75rem; color: #F8FAFC; }
+  .eqx-bounty-sub { color: #94A3B8; line-height: 1.65; margin: 0 0 1.5rem; }
+  .eqx-bounty-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+  .eqx-bounty-box { background: #070B14; border: 1px solid rgba(6,214,224,0.2); border-radius: 10px; padding: 1.25rem; }
+  .eqx-bounty-box h4 { margin: 0 0 0.65rem; color: #06D6E0; font-size: 1rem; }
+  .eqx-bounty-box ul { margin: 0; padding-left: 1.15rem; color: #CBD5E1; font-size: 0.92rem; line-height: 1.6; }
+  .eqx-table-scroll { overflow-x: auto; margin: 1.25rem 0; }
+  .eqx-bounty-table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 0.93rem; }
+  .eqx-bounty-table th, .eqx-bounty-table td { text-align: left; padding: 0.85rem 1rem; border-bottom: 1px solid rgba(148,163,184,0.15); }
+  .eqx-bounty-table th { color: #94A3B8; font-weight: 600; background: #070B14; }
+  .eqx-sev { font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 6px; font-size: 0.82rem; display: inline-block; }
+  .sev-crit { background: rgba(239,68,68,0.16); color: #F87171; }
+  .sev-high { background: rgba(245,158,11,0.16); color: #FBBF24; }
+  .sev-med  { background: rgba(6,214,224,0.16); color: #06D6E0; }
+  .sev-low  { background: rgba(148,163,184,0.16); color: #CBD5E1; }
+  .eqx-cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-top: 1.5rem; }
+  .eqx-btn-gold { background: #F5B731; color: #070B14; font-weight: 700; padding: 0.72rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.92rem; }
+  .eqx-btn-cyan { background: transparent; color: #06D6E0; border: 1px solid #06D6E0; font-weight: 600; padding: 0.72rem 1.25rem; border-radius: 8px; text-decoration: none; font-size: 0.92rem; }
+  .eqx-hof-empty { background: #070B14; border: 1px dashed rgba(245,183,49,0.4); border-radius: 10px; padding: 1.5rem; text-align: center; color: #94A3B8; }
+  .eqx-hof-empty strong { color: #F5B731; display: block; margin-bottom: 0.4rem; font-size: 1.02rem; }
+</style>
+
+<section id="bug-bounty" class="eqx-bounty-wrap">
+  <div class="eqx-bounty-card">
+    <span class="eqx-bounty-badge">Active Bug Bounty Program</span>
+    <h2 class="eqx-bounty-title">Equinox Core &amp; Super Wallet Bug Bounty</h2>
+    <p class="eqx-bounty-sub">
+      We reward independent security researchers who responsibly disclose verifiable vulnerabilities in
+      <strong>Equinox Core (EQX Rust Layer-1)</strong> and <strong>Equinox Super Wallet</strong>.
+      All submissions require a working Proof of Concept (PoC). Unsupervised AI-generated reports are not eligible.
+    </p>
+
+    <div class="eqx-table-scroll">
+      <table class="eqx-bounty-table">
+        <thead>
+          <tr>
+            <th>Severity</th>
+            <th>Qualifying Impact</th>
+            <th>Reward (INR / USDT + EQX)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="eqx-sev sev-crit">Critical</span></td>
+            <td>Consensus split, UTXO double-spend, 21M supply cap or time-lock bypass, unauthenticated fund/LP theft via RPC, remote wallet seed extraction</td>
+            <td>Up to ₹50,000 ($500 USDT) + 5,000 EQX</td>
+          </tr>
+          <tr>
+            <td><span class="eqx-sev sev-high">High</span></td>
+            <td>Remote node crash (P2P/RPC DoS), flat-file/UTXO state corruption during reorg, signature replay, AMM DEX accounting flaw</td>
+            <td>Up to ₹15,000 ($150 USDT) + 2,000 EQX</td>
+          </tr>
+          <tr>
+            <td><span class="eqx-sev sev-med">Medium</span></td>
+            <td>Resource exhaustion via malformed payloads, eclipse vector, mempool eviction bypass, non-critical overflow</td>
+            <td>Up to ₹5,000 ($50 USDT) + 750 EQX</td>
+          </tr>
+          <tr>
+            <td><span class="eqx-sev sev-low">Low</span></td>
+            <td>Minor information disclosure or low-impact validation edge case</td>
+            <td>Hall of Fame + 250 EQX</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="eqx-bounty-grid">
+      <div class="eqx-bounty-box">
+        <h4>In-Scope Assets</h4>
+        <ul>
+          <li>Equinox Core L1 (Consensus, UTXO, Argon2id PoW, ASERT, Flat-file WAL)</li>
+          <li>P2P Networking &amp; JSON-RPC 2.0 Server</li>
+          <li>Super Wallet BIP-39 / BIP-44 &amp; AES-GCM Vault Encryption</li>
+        </ul>
+      </div>
+      <div class="eqx-bounty-box">
+        <h4>Rules &amp; Out-of-Scope</h4>
+        <ul>
+          <li>Test strictly on local nodes or designated testnets (never attack live users)</li>
+          <li>Mandatory runnable PoC (<code>cargo test</code> or reproducible steps)</li>
+          <li>No automated AI/bot spam, social engineering, or duplicate findings</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="eqx-cta-row">
+      <a class="eqx-btn-gold" href="https://github.com/EquinoxCore-Foundation/equinox-core/security/advisories/new" target="_blank" rel="noopener">
+        Submit Private Report on GitHub
+      </a>
+      <a class="eqx-btn-cyan" href="mailto:equinoxcore.official@gmail.com?subject=Equinox%20Security%20Report">
+        Email Security Team
+      </a>
+    </div>
+  </div>
+
+  <div id="hall-of-fame" class="eqx-bounty-card">
+    <span class="eqx-bounty-badge">Recognition</span>
+    <h2 class="eqx-bounty-title">Security Hall of Fame</h2>
+    <p class="eqx-bounty-sub">
+      We publicly recognize security researchers who help strengthen the Equinox ecosystem through responsible disclosure.
+    </p>
+    <div class="eqx-hof-empty">
+      <strong>Program Open — Inaugural Season (2026–2027)</strong>
+      No verified disclosures have been published yet. Submit a valid vulnerability with a working PoC to earn your reward and be featured here.
+    </div>
+  </div>
+</section>
+<!-- ==================== /BUG BOUNTY & HALL OF FAME ==================== -->
+<footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
         <div>
