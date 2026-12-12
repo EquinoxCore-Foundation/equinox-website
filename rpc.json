@@ -1,24 +1,46 @@
 {
-  "schemaVersion": "1.0.0",
-  "updatedAt": "2026-12-02T00:00:00Z",
+  "schemaVersion": "1.1.0",
+  "updatedAt": "2026-12-12T00:00:00Z",
   "failoverPolicy": {
-    "requestTimeoutMs": 6000,
+    "requestTimeoutMs": 5000,
     "maxRetriesPerEndpoint": 1,
     "circuitBreakerCooldownMs": 60000
   },
   "networks": {
     "equinox_l1": {
-      "name": "Equinox Core Mainnet",
+      "name": "Equinox Core L1 (Chain 9333)",
       "type": "utxo_layer1",
+      "chainId": 9333,
+      "chainIdHex": "0x2475",
       "symbol": "EQX",
       "decimals": 8,
-      "networkId": "equinox-mainnet",
+      "networkId": "equinox-l1",
+      "p2pPort": 9332,
+      "rpcPort": 9333,
       "primary": "https://rpc.equinoxfoundation.org/v1",
       "fallbacks": [
         "https://rpc-eu.equinoxfoundation.org/v1",
         "https://rpc-sg.equinoxfoundation.org/v1"
       ],
-      "explorerUrl": "https://explorer.equinoxfoundation.org"
+      "explorerUrl": "explorer.html"
+    },
+    "equinox_testnet": {
+      "name": "Equinox Core Public Testnet",
+      "type": "utxo_layer1",
+      "chainId": 9333,
+      "chainIdHex": "0x2475",
+      "symbol": "tEQX",
+      "decimals": 8,
+      "networkId": "equinox-testnet",
+      "p2pPort": 9332,
+      "rpcPort": 9333,
+      "primary": "https://testnet-rpc.equinoxfoundation.org/v1",
+      "fallbacks": [
+        "https://rpc.equinoxfoundation.org/v1",
+        "https://rpc-eu.equinoxfoundation.org/v1",
+        "https://rpc-sg.equinoxfoundation.org/v1"
+      ],
+      "explorerUrl": "explorer.html"
     },
     "ethereum": {
       "name": "Ethereum Mainnet",

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Equinox Foundation &amp; Equinox Super Wallet | Self-Custodial Multi-Chain Wallet</title>
-  <meta name="description" content="Equinox Super Wallet is a 100% non-custodial multi-chain wallet for Equinox Core (EQX) Layer-1 and EVM networks, with BIP-39 local encryption and licensed UPI/Card on-ramps.">
+  <title>Equinox Foundation &amp; Equinox Super Wallet | Core Layer-1 &amp; Testnet Portal</title>
+  <meta name="description" content="Official Equinox Core (EQX) Layer-1 Testnet Portal and Equinox Super Wallet: 100% non-custodial multi-chain wallet, live L1 explorer, testnet node &amp; miner binaries, and Argon2id PoW architecture.">
   <meta name="theme-color" content="#070B14">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="css/style.css">
@@ -42,6 +42,8 @@
       <nav aria-label="Primary Navigation">
         <ul class="nav-links">
           <li><a href="index.html" data-nav-link>Wallet</a></li>
+          <li><a href="explorer.html" data-nav-link>Explorer</a></li>
+          <li><a href="index.html#node-testnet">Node &amp; Testnet</a></li>
           <li><a href="security.html" data-nav-link>Security</a></li>
           <li><a href="about.html" data-nav-link>About</a></li>
           <li><a href="privacy.html" data-nav-link>Privacy</a></li>
@@ -70,73 +72,93 @@
   <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" data-mobile-drawer>
     <ul class="mobile-drawer-list">
       <li><a href="index.html" data-nav-link>Wallet</a></li>
+      <li><a href="explorer.html" data-nav-link>L1 Block Explorer</a></li>
+      <li><a href="index.html#node-testnet">Node &amp; Testnet</a></li>
       <li><a href="security.html" data-nav-link>Security Architecture</a></li>
       <li><a href="about.html" data-nav-link>About Equinox Foundation</a></li>
       <li><a href="privacy.html" data-nav-link>Privacy Policy</a></li>
       <li><a href="terms.html" data-nav-link>Terms &amp; Conditions</a></li>
       <li><a href="contact.html" data-nav-link>Contact &amp; Support</a></li>
     </ul>
-    <a class="btn btn-primary" style="width: 100%;" href="index.html#downloads">Download Equinox Super Wallet</a>
+    <a class="btn btn-primary" style="width: 100%;" href="index.html#downloads">Download Wallet &amp; Node</a>
   </div>
 
   <main id="main-content">
+    <!-- Live Testnet Status Bar -->
+    <div class="testnet-status-bar" data-testnet-bar role="region" aria-label="Equinox Testnet Live Telemetry">
+      <div class="container status-bar-inner">
+        <div class="status-pill is-standby" data-status-pill>
+          <span class="status-dot" aria-hidden="true"></span>
+          <span data-status-text>Testnet RPC Offline / Standby</span>
+        </div>
+        <div class="status-metrics">
+          <span class="status-metric">Chain ID: <strong data-stat-chain-id>9333</strong></span>
+          <span class="status-metric">Block Height: <strong data-stat-height>Standby</strong></span>
+          <span class="status-metric">Peers: <strong data-stat-peers>0</strong></span>
+          <span class="status-metric">Mempool: <strong data-stat-mempool>0 Pending</strong></span>
+          <a class="status-metric-link" href="explorer.html">
+            Open Live Explorer
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
     <!-- Hero Section -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
           <span class="badge badge-gold">
             <span class="dot" aria-hidden="true"></span>
-            Self-Custodial Multi-Chain Infrastructure
+            Equinox Core Layer-1 + Super Wallet Testnet Portal
           </span>
           <h1 class="hero-title">
             Institutional Custody Power. <span class="text-gradient">Zero Server Keys.</span>
           </h1>
           <p class="hero-subtitle">
             <strong>Equinox Super Wallet</strong> is a 100% non-custodial multi-chain wallet built for
-            <strong>Equinox Core (EQX)</strong> Layer-1 and major EVM networks. Manage BIP-39 encrypted vaults locally,
-            swap tokens transparently, and fund via licensed UPI and card on-ramps—without ever surrendering private keys.
+            <strong>Equinox Core (EQX)</strong> Layer-1 and major EVM networks. Run a full Rust Argon2id PoW node on
+            Testnet, inspect blocks live in EquinoxScan, and manage BIP-39 encrypted vaults locally without ever
+            surrendering private keys.
           </p>
 
           <div class="cta-group">
             <a class="btn btn-primary" href="#downloads">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <circle cx="12" cy="12" r="4" />
-                <line x1="21.17" y1="8" x2="12" y2="8" />
-                <line x1="3.95" y1="6.06" x2="8.54" y2="14" />
-                <line x1="10.88" y1="21.94" x2="15.46" y2="14" />
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              Chrome / Brave / Edge Extension
+              Download Wallet &amp; L1 Node
             </a>
-            <a class="btn btn-cyan" href="#downloads">
+            <a class="btn btn-cyan" href="explorer.html">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                <path d="M2 12h20" />
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
-              Firefox Add-on
+              Launch Block Explorer
             </a>
-            <a class="btn btn-secondary" href="#downloads">
+            <a class="btn btn-secondary" href="#node-testnet">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="5" y="2" width="14" height="20" rx="2" ry="2" />
-                <line x1="12" y1="18" x2="12.01" y2="18" />
+                <polyline points="4 17 10 11 4 5" />
+                <line x1="12" y1="19" x2="20" y2="19" />
               </svg>
-              Android APK
+              Run Testnet Node
             </a>
           </div>
 
           <div class="hero-trust-row">
             <span class="hero-trust-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-              BIP-39 &amp; BIP-44 Standard
+              BIP-39 &amp; BIP-44 / SLIP-0010
             </span>
             <span class="hero-trust-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-              AES-GCM + PBKDF2-HMAC-SHA256
+              Argon2id PoW · 10-Block Finality
             </span>
             <span class="hero-trust-item">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-              No Seed Phrases on Servers
+              Noise XX Encrypted P2P
             </span>
           </div>
         </div>
@@ -147,30 +169,30 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F5B731" stroke-width="2" aria-hidden="true">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              Cryptographic Architecture Profile
+              Protocol &amp; Vault Profile
             </span>
-            <span class="badge badge-emerald">Non-Custodial</span>
+            <span class="badge badge-emerald">Testnet Active</span>
           </div>
           <div class="spec-rows">
             <div class="spec-row">
-              <span class="spec-label">Key Derivation</span>
-              <span class="spec-value gold">BIP-39 (12-Word) / BIP-44</span>
+              <span class="spec-label">L1 Chain ID</span>
+              <span class="spec-value gold">9333 (0x2475)</span>
             </div>
             <div class="spec-row">
-              <span class="spec-label">EVM Path Parity</span>
-              <span class="spec-value">m/44'/60'/0'/0/0</span>
+              <span class="spec-label">Key Derivation</span>
+              <span class="spec-value">BIP-39 · m/44'/60'/0'/0/0</span>
             </div>
             <div class="spec-row">
               <span class="spec-label">Local Vault Cipher</span>
               <span class="spec-value cyan">PBKDF2-SHA256 + AES-GCM</span>
             </div>
             <div class="spec-row">
-              <span class="spec-label">Supported Networks</span>
-              <span class="spec-value">EQX L1 · ETH · BSC · Polygon</span>
+              <span class="spec-label">Consensus &amp; Supply</span>
+              <span class="spec-value">Argon2id PoW · 21M EQX Cap</span>
             </div>
             <div class="spec-row">
-              <span class="spec-label">Fiat On-Ramp Partners</span>
-              <span class="spec-value">Onmeta · Transak (KYC)</span>
+              <span class="spec-label">Transport &amp; Storage</span>
+              <span class="spec-value">Noise XX P2P · Flat-File UTXO</span>
             </div>
             <div class="spec-row">
               <span class="spec-label">Server Key Custody</span>
@@ -185,11 +207,11 @@
     <section class="section" id="features">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">Wallet Capabilities</span>
-          <h2 class="section-title">Engineered for Self-Sovereignty &amp; Compliance Clarity</h2>
+          <span class="section-eyebrow">Wallet &amp; L1 Capabilities</span>
+          <h2 class="section-title">Engineered for Self-Sovereignty &amp; Deterministic Finality</h2>
           <p class="section-lead">
             Every signing operation occurs locally on your device. External infrastructure is strictly limited to
-            non-custodial RPC broadcasting, optional MPC social onboarding, and regulated third-party fiat rails.
+            non-custodial JSON-RPC broadcasting, decentralized peer sync, and upcoming regulated fiat rails.
           </p>
         </div>
 
@@ -203,8 +225,8 @@
             </div>
             <h3 class="card-title">Non-Custodial BIP-39 Vault</h3>
             <p class="card-text">
-              Standard 12-word recovery phrases are generated locally using cryptographic entropy and encrypted at rest
-              with PBKDF2-HMAC-SHA256 and AES-GCM. Keys never touch Equinox servers.
+              Standard recovery phrases are generated locally using cryptographic entropy and encrypted at rest with
+              PBKDF2-HMAC-SHA256 and AES-GCM. Keys never touch Equinox servers.
             </p>
           </article>
 
@@ -230,10 +252,10 @@
                 <line x1="1" y1="10" x2="23" y2="10" />
               </svg>
             </div>
-            <h3 class="card-title">Instant UPI / Card On-Ramp</h3>
+            <h3 class="card-title">Fiat On-Ramp Readiness</h3>
             <p class="card-text">
-              Acquire supported digital assets via UPI, bank transfer, or payment cards through licensed partners
-              <strong>Onmeta</strong> and <strong>Transak</strong>. All KYC/AML verification is processed solely by them.
+              Prepared integrations with licensed partners <strong>Onmeta</strong> and <strong>Transak</strong> for UPI
+              and card purchases on Mainnet. <span class="badge badge-coming-soon">Mainnet / Coming Soon</span>
             </p>
           </article>
 
@@ -248,8 +270,8 @@
             </div>
             <h3 class="card-title">Built-In Self-Custodial Swap</h3>
             <p class="card-text">
-              Quote and execute token swaps directly from your non-custodial address with clear slippage parameters, gas
-              estimates, and explicit pre-sign approval prompts.
+              Quote and execute token swaps directly from your non-custodial address with deterministic slippage
+              guardrails, gas estimates, and explicit pre-sign approval prompts.
             </p>
           </article>
         </div>
@@ -264,103 +286,410 @@
             <span class="badge badge-gold" style="margin-bottom: 0.75rem;">Equinox Core (EQX) Ecosystem</span>
             <h2 class="section-title">Rust Layer-1 UTXO Blockchain with a Fixed 21M Supply</h2>
             <p class="section-lead" style="color: var(--text-secondary);">
-              Equinox Core is a memory-safe, Rust-engineered Layer-1 UTXO settlement protocol designed for predictable
-              monetary scarcity, deterministic transaction validation, and low-overhead verification. Equinox Super
-              Wallet serves as the official non-custodial gateway connecting EQX Layer-1 with EVM liquidity networks.
+              Equinox Core is a memory-safe, Rust-engineered Layer-1 UTXO settlement protocol featuring Argon2id PoW,
+              10-block PoW finality checkpoints, Noise XX P2P transport, and WAL-backed flat-file UTXO storage.
+              Equinox Super Wallet serves as the official non-custodial gateway.
             </p>
           </div>
 
           <div class="stat-grid">
             <div class="stat-box">
               <div class="stat-value">21,000,000</div>
-              <div class="stat-label">Fixed Maximum EQX Supply</div>
+              <div class="stat-label">Fixed Hard Cap EQX Supply</div>
             </div>
             <div class="stat-box">
-              <div class="stat-value">Rust L1</div>
-              <div class="stat-label">Memory-Safe Node Architecture</div>
+              <div class="stat-value">Argon2id</div>
+              <div class="stat-label">CPU-Fair Memory-Hard PoW</div>
             </div>
             <div class="stat-box">
-              <div class="stat-value">UTXO</div>
-              <div class="stat-label">Deterministic State &amp; Verification</div>
+              <div class="stat-value">10 Blocks</div>
+              <div class="stat-label">PoW Finality Checkpoint Depth</div>
             </div>
             <div class="stat-box">
-              <div class="stat-value">8 Decimals</div>
-              <div class="stat-label">Atomic Sub-Unit Precision</div>
+              <div class="stat-value">Noise XX</div>
+              <div class="stat-label">Authenticated Encrypted P2P</div>
             </div>
           </div>
 
           <div class="cta-group" style="margin-top: 1.75rem; margin-bottom: 0;">
-            <a class="btn btn-primary" href="about.html">Explore Foundation &amp; Roadmap</a>
+            <a class="btn btn-primary" href="explorer.html">Open Live L1 Explorer</a>
+            <a class="btn btn-cyan" href="#node-testnet">Run Testnet Node &amp; Miner</a>
             <a class="btn btn-ghost" href="security.html">Review Security Architecture</a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Downloads Section -->
+    <!-- Downloads Section (Upgraded Tabbed Portal) -->
     <section class="section" id="downloads">
       <div class="container">
         <div class="section-header">
-          <span class="section-eyebrow">Official Releases</span>
-          <h2 class="section-title">Download Equinox Super Wallet</h2>
+          <span class="section-eyebrow">Official Testnet &amp; Release Artifacts</span>
+          <h2 class="section-title">Download Equinox Super Wallet &amp; Core L1 Node</h2>
           <p class="section-lead">
-            Available across desktop browsers and Android mobile. Always verify you are installing official builds
-            distributed by Equinox Foundation.
+            All official pre-release and testnet binaries are published exclusively on GitHub Releases. Verify SHA-256
+            checksums before installation.
           </p>
         </div>
 
-        <div class="grid grid-3">
-          <article class="card download-card card-gold">
-            <div>
-              <span class="badge badge-gold" style="margin-bottom: 0.85rem;">Chromium MV3</span>
-              <h3 class="card-title">Chrome / Brave / Edge Extension</h3>
-              <p class="card-text">
-                Manifest V3 browser extension with isolated background service worker, hardware-grade WebCrypto vault
-                encryption, and EIP-1193 dApp provider parity.
-              </p>
-            </div>
-            <div>
-              <p class="download-meta">Package: v1.0.0 &middot; Permissions: storage, activeTab</p>
-              <div class="cta-group" style="margin-bottom: 0;">
-                <a class="btn btn-primary btn-sm" href="https://chromewebstore.google.com" target="_blank" rel="noopener noreferrer">Chrome Web Store</a>
-                <a class="btn btn-ghost btn-sm" href="privacy.html#permissions">Permission Rationale</a>
+        <div class="tab-bar" role="tablist" aria-label="Download Categories">
+          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab-target="super-wallet">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="16" cy="12" r="2" /></svg>
+            Equinox Super Wallet
+          </button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="l1-node" id="node-downloads">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2" /><rect x="2" y="13" width="20" height="8" rx="2" /><line x1="6" y1="7" x2="6.01" y2="7" /><line x1="6" y1="17" x2="6.01" y2="17" /></svg>
+            Equinox Core L1 Node
+          </button>
+        </div>
+
+        <!-- Tab 1: Equinox Super Wallet -->
+        <div class="tab-panel is-active" role="tabpanel" data-tab-panel="super-wallet">
+          <div class="grid grid-2">
+            <article class="card card-interactive download-card card-gold">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-gold">Windows x64 (.exe)</span>
+                  <span class="badge badge-emerald">Direct Release</span>
+                </div>
+                <h3 class="card-title">Windows Desktop Wallet</h3>
+                <p class="card-text">
+                  Native Windows Super Wallet desktop binary with local PBKDF2-SHA256 + AES-GCM encrypted vault,
+                  Equinox L1 &amp; EVM signing, and built-in RPC failover.
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Verify the <code>.exe</code> hash against <code>SHA256SUMS.txt</code> on GitHub Releases before executing.
+                </div>
               </div>
+              <div>
+                <p class="download-meta">Artifact: Equinox-Super-Wallet-Windows-x64.exe &middot; Testnet Ready</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .exe (GitHub Releases)</a>
+                  <a class="btn btn-ghost btn-sm" href="security.html">Verify Guide</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-interactive download-card card-cyan">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-cyan">Linux x86_64</span>
+                  <span class="badge badge-emerald">Direct Release</span>
+                </div>
+                <h3 class="card-title">Linux Desktop Wallet</h3>
+                <p class="card-text">
+                  Portable Linux desktop release supporting AppImage / binary execution with full offline keystore
+                  isolation and hardware-entropy BIP-39 phrase generation.
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Run <code>sha256sum -c SHA256SUMS.txt</code> after downloading from the official release tag.
+                </div>
+              </div>
+              <div>
+                <p class="download-meta">Artifact: Equinox-Super-Wallet-Linux-x64 &middot; Testnet Ready</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-cyan btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Linux (GitHub Releases)</a>
+                  <a class="btn btn-ghost btn-sm" href="security.html">Audit Details</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-interactive download-card">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-emerald">Android 9.0+ (.apk)</span>
+                  <span class="badge badge-emerald">Direct Release</span>
+                </div>
+                <h3 class="card-title">Android APK Build</h3>
+                <p class="card-text">
+                  Signed mobile client supporting local encrypted keystores, EQX Layer-1 &amp; EVM transfers,
+                  WalletConnect sessions, and QR payment verification.
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Confirm APK signature fingerprint &amp; SHA-256 digest against the release manifest before sideloading.
+                </div>
+              </div>
+              <div>
+                <p class="download-meta">Artifact: Equinox-Super-Wallet.apk &middot; Signed Release</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-secondary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .apk (GitHub Releases)</a>
+                  <a class="btn btn-ghost btn-sm" href="contact.html">Support</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-interactive download-card card-gold">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-gold">Chromium MV3 (.zip)</span>
+                  <span class="badge badge-emerald">Direct Release</span>
+                </div>
+                <h3 class="card-title">Chrome / Edge Extension (.zip)</h3>
+                <p class="card-text">
+                  Unpacked Manifest V3 extension archive with isolated service worker, strict CSP, WebCrypto vault
+                  encryption, and EIP-1193 provider injection.
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Check the <code>.zip</code> SHA-256 digest prior to loading via Developer Mode in Chrome or Edge.
+                </div>
+              </div>
+              <div>
+                <p class="download-meta">Artifact: Equinox-Super-Wallet-Extension.zip &middot; MV3</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .zip (GitHub Releases)</a>
+                  <a class="btn btn-ghost btn-sm" href="privacy.html#permissions">Permission Rationale</a>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Store & Partner Integrations (Mainnet / Coming Soon) -->
+          <div class="coming-soon-row" aria-label="Upcoming Store and Partner Channels">
+            <div class="coming-soon-item">
+              <div class="coming-soon-top">
+                <strong>Chrome Web Store &amp; Firefox AMO</strong>
+                <span class="badge badge-coming-soon">Mainnet / Coming Soon</span>
+              </div>
+              <span class="card-text">Public store listings for Chromium and Mozilla Add-ons are staged for Mainnet launch.</span>
+            </div>
+            <div class="coming-soon-item">
+              <div class="coming-soon-top">
+                <strong>Google Play Store</strong>
+                <span class="badge badge-coming-soon">Mainnet / Coming Soon</span>
+              </div>
+              <span class="card-text">Play Store production track review will open alongside Mainnet genesis release.</span>
+            </div>
+            <div class="coming-soon-item">
+              <div class="coming-soon-top">
+                <strong>Onmeta / Transak &amp; Web3Auth</strong>
+                <span class="badge badge-coming-soon">Mainnet / Coming Soon</span>
+              </div>
+              <span class="card-text">Regulated UPI/Card fiat ramps (Onmeta, Transak) and optional Web3Auth MPC social login activate on Mainnet.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Equinox Core L1 Node -->
+        <div class="tab-panel" role="tabpanel" data-tab-panel="l1-node" hidden>
+          <div class="grid grid-2">
+            <article class="card card-interactive download-card card-gold">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-gold">Windows x64 (.exe)</span>
+                  <span class="badge badge-emerald">L1 Full Node + Miner</span>
+                </div>
+                <h3 class="card-title">Equinox Core Windows Node (.exe)</h3>
+                <p class="card-text">
+                  Full Rust Layer-1 node binary with built-in Argon2id PoW miner, Noise XX P2P networking, Flat-File
+                  UTXO chainstate, and JSON-RPC 2.0 server (Chain ID 9333).
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Compare <code>certutil -hashfile equinox-core.exe SHA256</code> against the GitHub Release checksum file.
+                </div>
+              </div>
+              <div>
+                <p class="download-meta">Binary: equinox-core.exe &middot; Ports: 9332 (P2P) / 9333 (RPC)</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Windows Node (.exe)</a>
+                  <a class="btn btn-ghost btn-sm" href="#node-testnet">CLI Quickstart</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="card card-interactive download-card card-cyan">
+              <div>
+                <div class="download-header-row">
+                  <span class="badge badge-cyan">Linux x86_64 Static Binary</span>
+                  <span class="badge badge-emerald">L1 Full Node + Seed</span>
+                </div>
+                <h3 class="card-title">Equinox Core Linux Server Binary</h3>
+                <p class="card-text">
+                  Headless Linux server binary engineered for 24/7 Testnet seed nodes, RPC endpoints, and CPU mining
+                  daemons with WAL crash-recovery and anti-Eclipse subnet guards.
+                </p>
+                <div class="sha-note">
+                  <strong>SHA-256 Verification:</strong> Verify <code>sha256sum equinox-core</code> against the signed release manifest before starting systemd service.
+                </div>
+              </div>
+              <div>
+                <p class="download-meta">Binary: equinox-core (ELF x64) &middot; Rust Memory-Safe</p>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <a class="btn btn-cyan btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Linux Binary</a>
+                  <a class="btn btn-ghost btn-sm" href="#node-testnet">Server Commands</a>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Run a Testnet Node & Miner Section -->
+    <section class="section-tight" id="node-testnet">
+      <div class="container">
+        <div class="glass-panel">
+          <div class="section-header" style="margin-bottom: 1.75rem;">
+            <span class="section-eyebrow">Decentralized Infrastructure</span>
+            <h2 class="section-title">Run a Testnet Node &amp; Miner</h2>
+            <p class="section-lead">
+              Participate directly in Equinox Core consensus on your laptop or Linux VPS. Generate a local encrypted
+              wallet, sync via Noise XX P2P, and mine Argon2id blocks in seconds.
+            </p>
+          </div>
+
+          <div class="grid grid-2">
+            <div>
+              <div class="cli-card">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">1. Create Local Testnet Wallet (24-Word Encrypted)</span>
+                  <button class="copy-btn" type="button" data-copy="./equinox-core --network testnet --new-wallet StrongPassphrase123">Copy</button>
+                </div>
+                <pre><code>./equinox-core --network testnet --new-wallet StrongPassphrase123</code></pre>
+              </div>
+
+              <div class="cli-card">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">2. Start Testnet Node &amp; JSON-RPC 2.0 Server</span>
+                  <button class="copy-btn" type="button" data-copy="./equinox-core --network testnet">Copy</button>
+                </div>
+                <pre><code>./equinox-core --network testnet</code></pre>
+              </div>
+
+              <div class="cli-card">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">3. Interactive Node Console — Mine &amp; Inspect</span>
+                  <button class="copy-btn" type="button" data-copy="mine 10">Copy</button>
+                </div>
+                <pre><code>equinox-core&gt; status
+equinox-core&gt; mine 10
+equinox-core&gt; supply</code></pre>
+              </div>
+
+              <div class="cli-card" style="margin-bottom: 0;">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">Build From Source (Rust / Cargo)</span>
+                  <button class="copy-btn" type="button" data-copy="git clone https://github.com/EquinoxCore-Foundation/equinox-core.git &amp;&amp; cd equinox-core &amp;&amp; cargo run --release -- --network testnet">Copy</button>
+                </div>
+                <pre><code>git clone https://github.com/EquinoxCore-Foundation/equinox-core.git
+cd equinox-core
+cargo run --release -- --network testnet</code></pre>
+              </div>
+            </div>
+
+            <div>
+              <h3 style="font-size: 1.15rem; margin-bottom: 0.5rem;">Core Protocol Specifications</h3>
+              <p class="card-text" style="margin-bottom: 1rem;">
+                Every Equinox Core node enforces deterministic monetary policy, memory-hard proof-of-work, and
+                authenticated peer transport without centralized coordinators.
+              </p>
+
+              <div class="spec-pill-grid">
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">Monetary Supply</div>
+                  <div class="spec-pill-v">21M Hard Cap</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Enforced in consensus with 19M mineable over a 120-year decay schedule.</p>
+                </div>
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">Proof of Work</div>
+                  <div class="spec-pill-v">Argon2id PoW</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Memory-hard algorithm engineered for ASIC resistance and laptop CPU mining.</p>
+                </div>
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">Settlement Guarantee</div>
+                  <div class="spec-pill-v">10-Block PoW Finality</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Checkpoint depth (<code>MAX_ALLOWED_REORG_DEPTH = 10</code>) prevents deep reorgs.</p>
+                </div>
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">P2P Transport</div>
+                  <div class="spec-pill-v">Noise XX P2P</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Mutual authenticated encryption with anti-Eclipse subnet limits.</p>
+                </div>
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">Chainstate Storage</div>
+                  <div class="spec-pill-v">Flat-File UTXO</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Crash-safe <code>FlatFileStorage</code> + WAL snapshots with O(1) hash lookup.</p>
+                </div>
+                <div class="spec-pill-card">
+                  <div class="spec-pill-k">RPC &amp; Explorer</div>
+                  <div class="spec-pill-v">JSON-RPC 2.0</div>
+                  <p class="card-text" style="font-size: 0.8rem; margin-top: 0.3rem;">Bearer-token protected public binds + live failover via <code>rpc.json</code>.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Community Support & Infrastructure Funding + Security Hall of Fame -->
+    <section class="section" id="community-funding">
+      <div class="container">
+        <div class="grid grid-2">
+          <!-- Community Support & Infrastructure Funding -->
+          <article class="card card-gold" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.15rem;">
+            <div>
+              <div class="download-header-row">
+                <span class="badge badge-gold">24/7 Seed Node &amp; RPC Infrastructure</span>
+              </div>
+              <h2 class="card-title" style="font-size: 1.4rem;">Community Support &amp; Infrastructure Funding</h2>
+              <p class="card-text" style="color: var(--text-secondary);">
+                Equinox Foundation operates 24/7 public Testnet seed nodes, HTTPS JSON-RPC failover gateways, and block
+                explorer telemetry without venture pre-sales or user tracking. Community sponsorships directly fund bare-metal VPS hosting and security audits.
+              </p>
+
+              <div class="copy-box" style="margin-top: 1.15rem;">
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--gold); font-weight: 700; text-transform: uppercase;">USDT (TRC20) — Placeholder Treasury Address</div>
+                  <span class="copy-value">TPlaceholderEquinoxFoundationTRC20</span>
+                </div>
+                <button class="copy-btn" type="button" data-copy="TPlaceholderEquinoxFoundationTRC20">Copy TRC20</button>
+              </div>
+
+              <div class="copy-box">
+                <div>
+                  <div style="font-size: 0.75rem; color: var(--cyan); font-weight: 700; text-transform: uppercase;">USDT (BEP20) — Placeholder Treasury Address</div>
+                  <span class="copy-value">0x000000000000000000000000000000000000EQX0</span>
+                </div>
+                <button class="copy-btn" type="button" data-copy="0x000000000000000000000000000000000000EQX0">Copy BEP20</button>
+              </div>
+            </div>
+
+            <div class="cta-group" style="margin-bottom: 0;">
+              <a class="btn btn-primary btn-sm" href="https://github.com/sponsors/EquinoxCore-Foundation" target="_blank" rel="noopener noreferrer">
+                Sponsor on GitHub
+              </a>
+              <a class="btn btn-ghost btn-sm" href="contact.html">Contact Infrastructure Team</a>
             </div>
           </article>
 
-          <article class="card download-card card-cyan">
+          <!-- Security Hall of Fame -->
+          <article class="card card-cyan" id="security-hall-of-fame" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.15rem;">
             <div>
-              <span class="badge badge-cyan" style="margin-bottom: 0.85rem;">Mozilla WebExtension</span>
-              <h3 class="card-title">Firefox Add-on</h3>
-              <p class="card-text">
-                Signed Firefox extension engineered with strict Content Security Policy (CSP), zero remote code
-                execution, and independent local vault storage.
-              </p>
-            </div>
-            <div>
-              <p class="download-meta">Package: v1.0.0 &middot; Target: Firefox 115+</p>
-              <div class="cta-group" style="margin-bottom: 0;">
-                <a class="btn btn-cyan btn-sm" href="https://addons.mozilla.org" target="_blank" rel="noopener noreferrer">Firefox Add-ons (AMO)</a>
-                <a class="btn btn-ghost btn-sm" href="security.html">Audit Details</a>
+              <div class="download-header-row">
+                <span class="badge badge-cyan">Bug Bounty &amp; Responsible Disclosure</span>
+                <span class="badge badge-emerald">2026–2027 Season Open</span>
               </div>
-            </div>
-          </article>
+              <h2 class="card-title" style="font-size: 1.4rem;">Security Hall of Fame</h2>
+              <p class="card-text" style="color: var(--text-secondary);">
+                We publicly recognize independent security researchers who identify and responsibly disclose verifiable
+                vulnerabilities in Equinox Core (Rust L1) or Equinox Super Wallet.
+              </p>
 
-          <article class="card download-card">
-            <div>
-              <span class="badge badge-emerald" style="margin-bottom: 0.85rem;">Android 9.0+</span>
-              <h3 class="card-title">Android App &amp; APK</h3>
-              <p class="card-text">
-                Native mobile experience supporting local encrypted keystores, EQX &amp; EVM transfers, WalletConnect
-                sessions, and integrated Onmeta / Transak checkout.
-              </p>
-            </div>
-            <div>
-              <p class="download-meta">Release: v1.0.0 &middot; SHA-256 Verified Build</p>
-              <div class="cta-group" style="margin-bottom: 0;">
-                <a class="btn btn-secondary btn-sm" href="https://play.google.com/store" target="_blank" rel="noopener noreferrer">Google Play</a>
-                <a class="btn btn-ghost btn-sm" href="contact.html">Request Checksum</a>
+              <div class="callout callout-gold" style="margin: 1.1rem 0 0;">
+                <span class="callout-title">Inaugural Season (2026–2027) — Bounties Active</span>
+                <p style="margin-bottom: 0.45rem; font-size: 0.9rem;">
+                  Rewards up to <strong>&#8377;50,000 ($500 USDT) + 5,000 EQX</strong> for critical consensus, UTXO, RPC,
+                  or wallet vault findings with a working PoC.
+                </p>
+                <p style="margin-bottom: 0; font-size: 0.85rem; color: var(--text-muted);">
+                  No verified disclosures published yet — be the first researcher recognized on the official Hall of Fame.
+                </p>
               </div>
+            </div>
+
+            <div class="cta-group" style="margin-bottom: 0;">
+              <a class="btn btn-cyan btn-sm" href="security.html#hall-of-fame">View Security Hall of Fame</a>
+              <a class="btn btn-ghost btn-sm" href="security.html#bug-bounty">Bug Bounty Scope &amp; Rules</a>
             </div>
           </article>
         </div>
@@ -372,12 +701,12 @@
       <div class="container">
         <div class="partner-strip">
           <div class="partner-item">
-            <strong>Web3Auth Optional Social Onboarding</strong>
+            <strong>Web3Auth Optional Social Onboarding <span class="badge badge-coming-soon" style="margin-left: 0.35rem;">Mainnet / Coming Soon</span></strong>
             <span>Non-custodial threshold key-share login for streamlined onboarding without centralizing recovery authority.</span>
           </div>
           <div class="partner-item">
-            <strong>Licensed Fiat Partners: Onmeta &amp; Transak</strong>
-            <span>UPI, IMPS, and card purchases are executed directly inside regulated partner flows; KYC data never touches Equinox.</span>
+            <strong>Licensed Fiat Partners: Onmeta &amp; Transak <span class="badge badge-coming-soon" style="margin-left: 0.35rem;">Mainnet / Coming Soon</span></strong>
+            <span>UPI, IMPS, and card purchases executed inside regulated partner flows; KYC data never touches Equinox.</span>
           </div>
           <div class="partner-item">
             <strong>Remote Failover Configuration (<a href="rpc.json">rpc.json</a>)</strong>
@@ -409,8 +738,9 @@
           <h3 class="footer-heading">Platform</h3>
           <ul class="footer-links">
             <li><a href="index.html">Equinox Super Wallet</a></li>
-            <li><a href="index.html#downloads">Browser &amp; Mobile Downloads</a></li>
-            <li><a href="security.html">Security Architecture</a></li>
+            <li><a href="explorer.html">EquinoxScan L1 Explorer</a></li>
+            <li><a href="index.html#node-testnet">Run a Testnet Node</a></li>
+            <li><a href="index.html#downloads">Wallet &amp; Node Downloads</a></li>
             <li><a href="rpc.json">Remote RPC Config (JSON)</a></li>
           </ul>
         </div>
@@ -420,8 +750,9 @@
           <ul class="footer-links">
             <li><a href="about.html">About Equinox Foundation</a></li>
             <li><a href="about.html#roadmap">Development Roadmap</a></li>
+            <li><a href="security.html">Security Architecture</a></li>
+            <li><a href="security.html#hall-of-fame">Security Hall of Fame</a></li>
             <li><a href="contact.html">Contact &amp; Support</a></li>
-            <li><a href="security.html#disclosure">Bug Bounty &amp; Disclosure</a></li>
           </ul>
         </div>
 

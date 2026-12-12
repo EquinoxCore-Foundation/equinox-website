@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EquinoxScan — Equinox Core (EQX) Live Block &amp; Mempool Explorer</title>
+  <meta name="description" content="Official EquinoxScan Layer-1 Block Explorer: live Chain ID 9333 telemetry, custom HTTPS RPC endpoint support, 5-second auto-refresh, latest blocks, live mempool, and Block/TxID/Address lookup.">
+  <meta name="theme-color" content="#070B14">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html" aria-label="Equinox Foundation Home">
+        <svg class="brand-logo" viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="nav-eqx-gold" x1="4" y1="4" x2="26" y2="32" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FCD34D" />
+              <stop offset="100%" stop-color="#F5B731" />
+            </linearGradient>
+            <linearGradient id="nav-eqx-cyan" x1="14" y1="8" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#06D6E0" />
+              <stop offset="100%" stop-color="#0284C7" />
+            </linearGradient>
+          </defs>
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="#0F172A" stroke="#1E293B" stroke-width="1.5" />
+          <path d="M10.5 18.5C10.5 13.2533 14.7533 9 20 9C24.2054 9 27.7722 11.7324 29.0273 15.5174" stroke="url(#nav-eqx-gold)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M29.5 21.5C29.5 26.7467 25.2467 31 20 31C15.7946 31 12.2278 28.2676 10.9727 24.4826" stroke="url(#nav-eqx-cyan)" stroke-width="2.6" stroke-linecap="round" />
+          <path d="M12 20H28" stroke="#F8FAFC" stroke-width="2" stroke-linecap="round" />
+          <circle cx="20" cy="20" r="3" fill="url(#nav-eqx-gold)" />
+          <circle cx="29.5" cy="15.5" r="1.75" fill="#06D6E0" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">Equinox Foundation</span>
+          <span class="brand-sub">Super Wallet &amp; Core L1</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" data-nav-link>Wallet</a></li>
+          <li><a href="explorer.html" data-nav-link>Explorer</a></li>
+          <li><a href="index.html#node-testnet">Node &amp; Testnet</a></li>
+          <li><a href="security.html" data-nav-link>Security</a></li>
+          <li><a href="about.html" data-nav-link>About</a></li>
+          <li><a href="privacy.html" data-nav-link>Privacy</a></li>
+          <li><a href="terms.html" data-nav-link>Terms</a></li>
+          <li><a href="contact.html" data-nav-link>Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="btn btn-primary btn-sm nav-cta" href="index.html#downloads">Get Wallet</a>
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer" data-nav-toggle>
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true" data-mobile-drawer>
+    <ul class="mobile-drawer-list">
+      <li><a href="index.html" data-nav-link>Wallet</a></li>
+      <li><a href="explorer.html" data-nav-link>L1 Block Explorer</a></li>
+      <li><a href="index.html#node-testnet">Node &amp; Testnet</a></li>
+      <li><a href="security.html" data-nav-link>Security Architecture</a></li>
+      <li><a href="about.html" data-nav-link>About Equinox Foundation</a></li>
+      <li><a href="privacy.html" data-nav-link>Privacy Policy</a></li>
+      <li><a href="terms.html" data-nav-link>Terms &amp; Conditions</a></li>
+      <li><a href="contact.html" data-nav-link>Contact &amp; Support</a></li>
+    </ul>
+    <a class="btn btn-primary" style="width: 100%;" href="index.html#downloads">Download Wallet &amp; Node</a>
+  </div>
+
+  <main id="main-content">
+    <section class="page-hero">
+      <div class="container">
+        <div class="panel-header-flex" style="margin-bottom: 0.5rem;">
+          <span class="badge badge-gold">EquinoxScan · Layer-1 Explorer</span>
+          <div class="status-pill is-standby" id="expStatusPill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="expStatusText">Testnet RPC Offline / Standby</span>
+          </div>
+        </div>
+        <h1>Equinox Core Block &amp; Mempool Explorer</h1>
+        <p class="section-lead" style="max-width: 72ch;">
+          Real-time client-side explorer for <strong>Equinox Core (Chain ID 9333)</strong>. Connect to the default
+          endpoint from <a href="rpc.json">rpc.json</a> or specify any custom HTTPS JSON-RPC 2.0 node URL.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <!-- RPC Endpoint + Search Toolbar -->
+        <div class="explorer-toolbar">
+          <form id="rpcConfigForm">
+            <label class="field-label" for="rpcUrlInput">Custom HTTPS RPC Endpoint (Default from rpc.json)</label>
+            <div class="input-group">
+              <input
+                class="eqx-input"
+                id="rpcUrlInput"
+                type="url"
+                placeholder="https://testnet-rpc.equinoxfoundation.org/v1"
+                required
+              >
+              <button class="btn btn-primary btn-sm" type="submit">Connect RPC</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="resetRpcBtn">Reset Default</button>
+            </div>
+          </form>
+
+          <form id="explorerSearchForm">
+            <label class="field-label" for="explorerSearchInput">Search Block Height / TxID / Address</label>
+            <div class="input-group">
+              <input
+                class="eqx-input"
+                id="explorerSearchInput"
+                type="text"
+                placeholder="Height (0), TxID (0x...), or Address (E...)"
+              >
+              <button class="btn btn-cyan btn-sm" type="submit">Search</button>
+            </div>
+          </form>
+        </div>
+
+        <pre id="explorerSearchResult" class="search-result-box" hidden></pre>
+
+        <!-- Auto-Refresh Controls -->
+        <div class="explorer-controls-row">
+          <span id="expLastSync" style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">
+            Initializing telemetry...
+          </span>
+          <div class="cta-group" style="margin-bottom: 0;">
+            <button class="btn btn-cyan btn-sm" type="button" id="toggleAutoRefreshBtn">Auto-Refresh: 5s (ON)</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="refreshNowBtn">Refresh Now</button>
+          </div>
+        </div>
+
+        <!-- Live Chain Stats -->
+        <div class="grid grid-3" style="margin-bottom: 1.75rem;">
+          <div class="stat-box">
+            <div class="stat-label">Chain ID / Network</div>
+            <div class="stat-value" id="statChainId">9333 (0x2475)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Best Block Height</div>
+            <div class="stat-value" id="statBestHeight">Standby</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Finalized Checkpoint (10-Block PoW)</div>
+            <div class="stat-value" id="statFinalized" style="color: var(--emerald);">—</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Active P2P Peers (Noise XX)</div>
+            <div class="stat-value" id="statPeers" style="color: var(--cyan);">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Live Mempool Pending Tx</div>
+            <div class="stat-value" id="statMempool">0 Pending</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">UTXO Set / Max Hard Cap</div>
+            <div class="stat-value" id="statUtxo">21,000,000 EQX</div>
+          </div>
+        </div>
+
+        <!-- Latest Blocks Table -->
+        <div class="card card-gold" style="margin-bottom: 1.75rem;">
+          <div class="panel-header-flex">
+            <div>
+              <span class="section-eyebrow" style="margin-bottom: 0.2rem;">On-Chain Ledger</span>
+              <h2 class="card-title" style="margin-bottom: 0;">Latest Blocks</h2>
+            </div>
+            <span class="badge badge-gold">Argon2id PoW · 15s Target</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Height</th>
+                  <th>Block Hash</th>
+                  <th>Timestamp</th>
+                  <th>Tx Count</th>
+                  <th>Nonce</th>
+                  <th>Finality Status</th>
+                </tr>
+              </thead>
+              <tbody id="latestBlocksBody">
+                <tr>
+                  <td colspan="6" class="empty-state-cell">
+                    Connecting to Equinox Testnet RPC...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Live Mempool Table -->
+        <div class="card card-cyan">
+          <div class="panel-header-flex">
+            <div>
+              <span class="section-eyebrow" style="margin-bottom: 0.2rem;">Unconfirmed Pool</span>
+              <h2 class="card-title" style="margin-bottom: 0;">Live Mempool (Pending Transactions)</h2>
+            </div>
+            <span class="badge badge-cyan">Auto-Refresh Every 5s</span>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 0;">
+            <table>
+              <thead>
+                <tr>
+                  <th>TxID</th>
+                  <th>Fee</th>
+                  <th>Byte Size</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="liveMempoolBody">
+                <tr>
+                  <td colspan="4" class="empty-state-cell">
+                    Checking live mempool...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <img src="assets/logo.svg" alt="Equinox Foundation Emblem" width="34" height="34">
+            <span class="brand-text">
+              <span class="brand-name">Equinox Foundation</span>
+              <span class="brand-sub">Non-Custodial Web3 Infrastructure</span>
+            </span>
+          </a>
+          <p class="footer-desc">
+            Stewarding the Equinox Core (EQX) Layer-1 protocol and Equinox Super Wallet. 100% self-custodial software;
+            users retain sole control and responsibility over recovery phrases and private keys.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Platform</h3>
+          <ul class="footer-links">
+            <li><a href="index.html">Equinox Super Wallet</a></li>
+            <li><a href="explorer.html">EquinoxScan L1 Explorer</a></li>
+            <li><a href="index.html#node-testnet">Run a Testnet Node</a></li>
+            <li><a href="index.html#downloads">Wallet &amp; Node Downloads</a></li>
+            <li><a href="rpc.json">Remote RPC Config (JSON)</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Organization</h3>
+          <ul class="footer-links">
+            <li><a href="about.html">About Equinox Foundation</a></li>
+            <li><a href="about.html#roadmap">Development Roadmap</a></li>
+            <li><a href="security.html">Security Architecture</a></li>
+            <li><a href="security.html#hall-of-fame">Security Hall of Fame</a></li>
+            <li><a href="contact.html">Contact &amp; Support</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Legal &amp; Compliance</h3>
+          <ul class="footer-links">
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms &amp; Conditions</a></li>
+            <li><a href="privacy.html#third-party">Third-Party Disclosures</a></li>
+            <li><a href="terms.html#risk-disclosure">Risk &amp; Regulatory Notice</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Equinox Foundation. All rights reserved. Operational Presence: India.</span>
+        <span class="footer-disclaimer">
+          Equinox Super Wallet is non-custodial software and does not provide financial, investment, tax, or legal advice.
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/explorer.js" defer></script>
+</body>
+</html>
