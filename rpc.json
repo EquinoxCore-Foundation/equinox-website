@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.1.0",
-  "updatedAt": "2026-12-12T00:00:00Z",
+  "updatedAt": "2026-12-13T08:00:00Z",
   "failoverPolicy": {
-    "requestTimeoutMs": 5000,
+    "requestTimeoutMs": 15000,
     "maxRetriesPerEndpoint": 1,
     "circuitBreakerCooldownMs": 60000
   },
@@ -17,11 +17,8 @@
       "networkId": "equinox-l1",
       "p2pPort": 9332,
       "rpcPort": 9333,
-      "primary": "https://rpc.equinoxfoundation.org/v1",
-      "fallbacks": [
-        "https://rpc-eu.equinoxfoundation.org/v1",
-        "https://rpc-sg.equinoxfoundation.org/v1"
-      ],
+      "primary": "https://equinox-core.onrender.com",
+      "fallbacks": [],
       "explorerUrl": "explorer.html"
     },
     "equinox_testnet": {
@@ -34,12 +31,8 @@
       "networkId": "equinox-testnet",
       "p2pPort": 9332,
       "rpcPort": 9333,
-      "primary": "https://testnet-rpc.equinoxfoundation.org/v1",
-      "fallbacks": [
-        "https://rpc.equinoxfoundation.org/v1",
-        "https://rpc-eu.equinoxfoundation.org/v1",
-        "https://rpc-sg.equinoxfoundation.org/v1"
-      ],
+      "primary": "https://equinox-core.onrender.com",
+      "fallbacks": [],
       "explorerUrl": "explorer.html"
     },
     "ethereum": {
