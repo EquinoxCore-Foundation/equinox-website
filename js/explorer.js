@@ -10,8 +10,9 @@
 
   var state = {
     rpcUrl: '',
-    defaultRpcUrl: 'https://testnet-rpc.equinoxfoundation.org/v1',
-    timeoutMs: 4500,
+    defaultRpcUrl: 'https://equinox-core.onrender.com',
+    defaultChainId: 9333,
+    timeoutMs: 15000,
     autoRefresh: true,
     timerId: null,
     isRefreshing: false
@@ -21,18 +22,48 @@
     return document.getElementById(id);
   }
 
-  function isValidHttpsUrl(value) {
+  function toNum(val) {
+    if (window.EQXSite && window.EQXSite.toFiniteNumber) {
+      return window.EQXSite.toFiniteNumber(val);
+    }
+    if (typeof val === 'number' && isFinite(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '') {
+      var parsed = Number(val);
+      if (isFinite(parsed)) return parsed;
+    }
+    return null;
+  }
+
+  function isValidRpcUrl(value) {
     try {
       var parsed = new URL(value);
-      return parsed.protocol === 'https:';
+      if (parsed.protocol === 'https:') return true;
+      if (
+        parsed.protocol === 'http:' &&
+        (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1' || parsed.hostname === '[::1]')
+      ) {
+        return true;
+      }
+      return false;
     } catch (_err) {
       return false;
     }
   }
 
+  function isLegacyPlaceholderUrl(value) {
+    if (!value) return false;
+    var clean = value.replace(/\/+$/, '');
+    var list = (window.EQXSite && window.EQXSite.LEGACY_PLACEHOLDER_URLS) || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].replace(/\/+$/, '') === clean) return true;
+    }
+    return false;
+  }
+
   function formatTimestamp(ts) {
-    if (typeof ts !== 'number' || !isFinite(ts) || ts <= 0) return '—';
-    var ms = ts > 1e12 ? ts : ts * 1000;
+    var n = toNum(ts);
+    if (n === null || n <= 0) return '—';
+    var ms = n > 1e12 ? n : n * 1000;
     return new Date(ms).toLocaleString();
   }
 
@@ -43,9 +74,23 @@
   }
 
   function formatFee(feeAtomic) {
-    if (typeof feeAtomic !== 'number' || !isFinite(feeAtomic)) return '—';
-    var eqx = (feeAtomic / 1e8).toFixed(8);
-    return feeAtomic.toLocaleString() + ' sat (' + eqx + ' EQX)';
+    var n = toNum(feeAtomic);
+    if (n === null) return '—';
+    var eqx = (n / 1e8).toFixed(8);
+    return n.toLocaleString() + ' sat (' + eqx + ' EQX)';
+  }
+
+  function formatSupplyStat(status) {
+    if (status.utxoCount !== null) {
+      var prefix = status.utxoCount.toLocaleString() + ' UTXOs';
+      var circ = toNum(status.circulatingSupplyAtomic);
+      if (circ !== null) {
+        var circEqx = Math.floor(circ / 1e8).toLocaleString();
+        return prefix + ' · ' + circEqx + ' / 21M EQX';
+      }
+      return prefix;
+    }
+    return '21,000,000 EQX';
   }
 
   function setStatus(isOnline, message) {
@@ -73,16 +118,43 @@
     tbody.appendChild(tr);
   }
 
-  function renderBlocksTable(blocks, finalizedHeight) {
+  function normalizeBlock(blk) {
+    if (!blk || typeof blk !== 'object') return null;
+    var height = toNum(blk.height !== undefined ? blk.height : blk.block_height);
+    if (height === null) return null;
+
+    var hash = blk.hash || blk.hash_hex || blk.block_hash || '';
+    var txCount = toNum(blk.tx_count);
+    if (txCount === null) {
+      txCount = Array.isArray(blk.txs) ? blk.txs.length : 0;
+    }
+
+    return {
+      height: height,
+      hash: hash,
+      timestamp: toNum(blk.timestamp !== undefined ? blk.timestamp : blk.time),
+      tx_count: txCount,
+      nonce: blk.nonce,
+      miner_reward_eqx: blk.miner_reward_eqx,
+      dao_reward_eqx: blk.dao_reward_eqx
+    };
+  }
+
+  function renderBlocksTable(blocks, finalizedHeight, rpcOnline) {
     var tbody = el('latestBlocksBody');
     if (!tbody) return;
 
-    if (!blocks || blocks.length === 0) {
+    if (!rpcOnline) {
       clearAndInsertRow(
         tbody,
         6,
         'Testnet RPC Offline / Standby — Connect an active HTTPS RPC endpoint or run a local node to stream blocks.'
       );
+      return;
+    }
+
+    if (!blocks || blocks.length === 0) {
+      clearAndInsertRow(tbody, 6, 'Node connected, no blocks returned yet.');
       return;
     }
 
@@ -94,7 +166,7 @@
       var tr = document.createElement('tr');
 
       var tdHeight = document.createElement('td');
-      tdHeight.textContent = '#' + blk.height;
+      tdHeight.textContent = '#' + blk.height.toLocaleString();
       tdHeight.style.fontWeight = '700';
       tdHeight.style.color = '#F5B731';
 
@@ -107,7 +179,7 @@
       tdTime.textContent = formatTimestamp(blk.timestamp);
 
       var tdTx = document.createElement('td');
-      tdTx.textContent = String(typeof blk.tx_count === 'number' ? blk.tx_count : 0);
+      tdTx.textContent = String(blk.tx_count);
 
       var tdNonce = document.createElement('td');
       tdNonce.textContent = typeof blk.nonce !== 'undefined' ? String(blk.nonce) : '—';
@@ -129,7 +201,7 @@
     });
   }
 
-  function renderMempoolTable(entries, rpcOnline, pendingCount) {
+  function renderMempoolTable(memState, rpcOnline) {
     var tbody = el('liveMempoolBody');
     if (!tbody) return;
 
@@ -142,11 +214,20 @@
       return;
     }
 
-    if (!Array.isArray(entries) || entries.length === 0) {
-      var msg =
-        pendingCount > 0
-          ? pendingCount + ' pending transaction(s) reported by node (detailed tx list endpoint unavailable).'
-          : 'Mempool is currently empty (0 pending transactions).';
+    var entries = memState && Array.isArray(memState.entries) ? memState.entries : [];
+    var pendingCount = memState && typeof memState.pendingCount === 'number' ? memState.pendingCount : 0;
+    var minFee = memState ? memState.minFeeAtomic : null;
+
+    if (entries.length === 0) {
+      var msg;
+      if (pendingCount > 0) {
+        msg = pendingCount + ' pending transaction(s) reported by node (detailed tx list endpoint unavailable).';
+      } else {
+        msg =
+          minFee !== null
+            ? 'Mempool is currently empty (0 pending transactions · min fee: ' + formatFee(minFee) + ').'
+            : 'Mempool is currently empty (0 pending transactions).';
+      }
       clearAndInsertRow(tbody, 4, msg);
       return;
     }
@@ -158,9 +239,9 @@
     entries.forEach(function (tx) {
       var tr = document.createElement('tr');
       var txid = typeof tx === 'string' ? tx : tx.txid || tx.hash || '—';
-      var fee = typeof tx === 'object' && tx !== null ? tx.fee_atomic ?? tx.fee : null;
+      var fee = typeof tx === 'object' && tx !== null ? toNum(tx.fee_atomic ?? tx.fee) : null;
       var byteSize =
-        typeof tx === 'object' && tx !== null ? tx.byte_size ?? tx.size ?? tx.bytes : null;
+        typeof tx === 'object' && tx !== null ? toNum(tx.byte_size ?? tx.size ?? tx.bytes) : null;
 
       var tdTx = document.createElement('td');
       tdTx.className = 'mono-truncate';
@@ -168,10 +249,10 @@
       tdTx.textContent = shortHash(txid);
 
       var tdFee = document.createElement('td');
-      tdFee.textContent = typeof fee === 'number' ? formatFee(fee) : '—';
+      tdFee.textContent = fee !== null ? formatFee(fee) : '—';
 
       var tdSize = document.createElement('td');
-      tdSize.textContent = typeof byteSize === 'number' ? byteSize.toLocaleString() + ' B' : '—';
+      tdSize.textContent = byteSize !== null ? byteSize.toLocaleString() + ' B' : '—';
 
       var tdStatus = document.createElement('td');
       var badge = document.createElement('span');
@@ -187,18 +268,82 @@
     });
   }
 
-  async function fetchMempoolEntries(rpcUrl, timeoutMs) {
-    var methods = ['eqx_getMempool', 'eqx_getRawMempool'];
-    for (var i = 0; i < methods.length; i++) {
-      var res = await window.EQXSite.rpcPost(rpcUrl, methods[i], [], timeoutMs);
-      if (Array.isArray(res)) {
-        return res;
-      }
-      if (res && Array.isArray(res.transactions)) {
-        return res.transactions;
+  async function fetchRecentBlocks(rpcUrl, bestHeight, timeoutMs) {
+    var recentRes = await window.EQXSite.rpcCallDetailed(rpcUrl, 'eqx_getRecentBlocks', [], timeoutMs);
+    if (recentRes.ok && Array.isArray(recentRes.result)) {
+      var normalized = recentRes.result
+        .map(normalizeBlock)
+        .filter(function (b) {
+          return b !== null;
+        })
+        .sort(function (a, b) {
+          return b.height - a.height;
+        });
+      return normalized.slice(0, 15);
+    }
+
+    if (recentRes.networkError) {
+      return [];
+    }
+
+    // Fallback for nodes that expose eqx_getBlockByHeight instead of eqx_getRecentBlocks
+    var blockHeights = [];
+    var minH = Math.max(0, bestHeight - 9);
+    for (var h = bestHeight; h >= minH; h--) {
+      blockHeights.push(h);
+    }
+    var blockResults = await Promise.all(
+      blockHeights.map(function (heightVal) {
+        return window.EQXSite.rpcPost(rpcUrl, 'eqx_getBlockByHeight', [heightVal], timeoutMs);
+      })
+    );
+    return blockResults
+      .map(normalizeBlock)
+      .filter(function (b) {
+        return b !== null;
+      })
+      .sort(function (a, b) {
+        return b.height - a.height;
+      });
+  }
+
+  async function fetchMempoolState(rpcUrl, statusPendingCount, timeoutMs) {
+    var pendingCount = typeof statusPendingCount === 'number' ? statusPendingCount : 0;
+    var minFeeAtomic = null;
+    var entries = [];
+
+    var infoRes = await window.EQXSite.rpcCallDetailed(rpcUrl, 'eqx_getMempoolInfo', [], timeoutMs);
+    if (infoRes.ok && infoRes.result && typeof infoRes.result === 'object') {
+      var reportedPending = toNum(infoRes.result.pending_txns);
+      if (reportedPending !== null) pendingCount = reportedPending;
+      minFeeAtomic = toNum(infoRes.result.min_fee_atomic);
+    }
+
+    // Only probe detailed list endpoints if transactions are pending or eqx_getMempoolInfo is unsupported
+    if (pendingCount > 0 || (!infoRes.ok && !infoRes.networkError)) {
+      var methods = ['eqx_getMempool', 'eqx_getRawMempool'];
+      for (var i = 0; i < methods.length; i++) {
+        var res = await window.EQXSite.rpcCallDetailed(rpcUrl, methods[i], [], timeoutMs);
+        if (res.ok) {
+          if (Array.isArray(res.result)) {
+            entries = res.result;
+            break;
+          }
+          if (res.result && Array.isArray(res.result.transactions)) {
+            entries = res.result.transactions;
+            break;
+          }
+        } else if (res.networkError) {
+          break;
+        }
       }
     }
-    return [];
+
+    return {
+      pendingCount: pendingCount,
+      minFeeAtomic: minFeeAtomic,
+      entries: entries
+    };
   }
 
   async function refreshExplorer() {
@@ -207,62 +352,51 @@
 
     var syncEl = el('expLastSync');
     try {
-      var status = await window.EQXSite.rpcPost(
+      var status = await window.EQXSite.fetchNodeStatus(
         state.rpcUrl,
-        'eqx_getNodeStatus',
-        [],
-        state.timeoutMs
+        state.timeoutMs,
+        state.defaultChainId
       );
 
-      if (!status || typeof status.best_height !== 'number') {
+      if (!status) {
         setStatus(false, 'Testnet RPC Offline / Standby');
-        el('statChainId').textContent = '9333 (0x2475)';
+        el('statChainId').textContent = state.defaultChainId + ' (0x' + Number(state.defaultChainId).toString(16) + ')';
         el('statBestHeight').textContent = 'Standby';
         el('statFinalized').textContent = '—';
         el('statPeers').textContent = '0';
         el('statMempool').textContent = '0 Pending';
         el('statUtxo').textContent = '21,000,000 EQX';
-        renderBlocksTable([], 0);
-        renderMempoolTable([], false, 0);
+        renderBlocksTable([], 0, false);
+        renderMempoolTable({ pendingCount: 0, minFeeAtomic: null, entries: [] }, false);
         if (syncEl) {
           syncEl.textContent = 'Last checked: ' + new Date().toLocaleTimeString() + ' (Offline/Standby)';
         }
         return;
       }
 
-      var chainId = status.chain_id || 9333;
+      var chainId = status.chainId || state.defaultChainId || 9333;
       var chainHex = '0x' + Number(chainId).toString(16);
-      var bestH = status.best_height;
-      var finH = typeof status.finalized_height === 'number' ? status.finalized_height : Math.max(0, bestH - 10);
-      var mempoolCount = typeof status.mempool_tx_count === 'number' ? status.mempool_tx_count : 0;
+      var bestH = status.bestHeight;
+      var finH = status.finalizedHeight;
+
+      var results = await Promise.all([
+        fetchRecentBlocks(state.rpcUrl, bestH, state.timeoutMs),
+        fetchMempoolState(state.rpcUrl, status.mempoolCount, state.timeoutMs)
+      ]);
+      var blocks = results[0];
+      var memState = results[1];
+      var mempoolCount = memState.pendingCount;
 
       setStatus(true, 'Connected · Height #' + bestH.toLocaleString());
       el('statChainId').textContent = chainId + ' (' + chainHex + ')';
       el('statBestHeight').textContent = '#' + bestH.toLocaleString();
       el('statFinalized').textContent = '#' + finH.toLocaleString();
-      el('statPeers').textContent = String(typeof status.active_peers === 'number' ? status.active_peers : 0);
+      el('statPeers').textContent = String(status.peers);
       el('statMempool').textContent = mempoolCount + ' Pending';
-      el('statUtxo').textContent =
-        typeof status.utxo_count === 'number' ? status.utxo_count.toLocaleString() + ' UTXOs' : '21,000,000 EQX';
+      el('statUtxo').textContent = formatSupplyStat(status);
 
-      // Fetch latest 10 blocks in parallel
-      var blockHeights = [];
-      var minH = Math.max(0, bestH - 9);
-      for (var h = bestH; h >= minH; h--) {
-        blockHeights.push(h);
-      }
-
-      var blockPromises = blockHeights.map(function (heightVal) {
-        return window.EQXSite.rpcPost(state.rpcUrl, 'eqx_getBlockByHeight', [heightVal], state.timeoutMs);
-      });
-      var blockResults = await Promise.all(blockPromises);
-      var validBlocks = blockResults.filter(function (b) {
-        return b && typeof b.height === 'number';
-      });
-      renderBlocksTable(validBlocks, finH);
-
-      var memEntries = await fetchMempoolEntries(state.rpcUrl, state.timeoutMs);
-      renderMempoolTable(memEntries, true, mempoolCount);
+      renderBlocksTable(blocks, finH, true);
+      renderMempoolTable(memState, true);
 
       if (syncEl) {
         syncEl.textContent = 'Last synced: ' + new Date().toLocaleTimeString();
@@ -270,6 +404,13 @@
     } finally {
       state.isRefreshing = false;
     }
+  }
+
+  function formatRpcResultOrError(rpcRes) {
+    if (rpcRes.ok) return rpcRes.result;
+    if (rpcRes.networkError) return 'RPC Offline / Unreachable';
+    if (rpcRes.error) return { error: rpcRes.error };
+    return 'Unavailable (HTTP ' + rpcRes.httpStatus + ')';
   }
 
   async function handleSearch(event) {
@@ -281,20 +422,69 @@
     var q = input.value.trim();
     if (!q) {
       out.hidden = false;
-      out.textContent = 'Enter a Block Height (e.g. 0), 64-char TxID (0x...), or Equinox Address (E... / eqx... / teqx...).';
+      out.textContent =
+        'Enter a Block Height (e.g. 0), 64-char Block/Proof/Tx Hash, Equinox Address (E...), or @name.eqx handle.';
       return;
     }
 
     out.hidden = false;
     out.textContent = 'Querying ' + state.rpcUrl + ' ...';
 
+    // 1. Block Height lookup
     if (/^\d+$/.test(q)) {
-      var blk = await window.EQXSite.rpcPost(state.rpcUrl, 'eqx_getBlockByHeight', [Number(q)], state.timeoutMs);
+      var targetHeight = Number(q);
+      var byHeightRes = await window.EQXSite.rpcCallDetailed(
+        state.rpcUrl,
+        'eqx_getBlockByHeight',
+        [targetHeight],
+        state.timeoutMs
+      );
+      if (byHeightRes.ok && byHeightRes.result) {
+        out.textContent = JSON.stringify(byHeightRes.result, null, 2);
+        return;
+      }
+
+      if (!byHeightRes.networkError) {
+        var recentRes = await window.EQXSite.rpcCallDetailed(
+          state.rpcUrl,
+          'eqx_getRecentBlocks',
+          [],
+          state.timeoutMs
+        );
+        if (recentRes.ok && Array.isArray(recentRes.result)) {
+          var matched = recentRes.result.find(function (b) {
+            return b && toNum(b.height) === targetHeight;
+          });
+          if (matched) {
+            out.textContent = JSON.stringify(matched, null, 2);
+            return;
+          }
+          out.textContent = JSON.stringify(
+            {
+              query_type: 'BLOCK_HEIGHT',
+              height: targetHeight,
+              status:
+                'Block #' +
+                targetHeight +
+                ' not found in the node recent blocks window (' +
+                recentRes.result.length +
+                ' block(s) available).',
+              rpc_endpoint: state.rpcUrl
+            },
+            null,
+            2
+          );
+          return;
+        }
+      }
+
       out.textContent = JSON.stringify(
-        blk || {
+        {
           query_type: 'BLOCK_HEIGHT',
-          height: Number(q),
-          status: 'Block not found or Testnet RPC Offline / Standby',
+          height: targetHeight,
+          status: byHeightRes.networkError
+            ? 'Testnet RPC Offline / Unreachable'
+            : (byHeightRes.error && byHeightRes.error.message) || 'Block not found',
           rpc_endpoint: state.rpcUrl
         },
         null,
@@ -303,14 +493,77 @@
       return;
     }
 
+    // 2. 64-char Hash lookup (Block Hash / Anchored Document Proof / Transaction Hash)
     if (/^(0x)?[0-9a-fA-F]{64}$/.test(q)) {
-      var tx = await window.EQXSite.rpcPost(state.rpcUrl, 'eqx_getTransactionByHash', [q], state.timeoutMs);
+      var cleanHex = q.replace(/^0x/i, '').toLowerCase();
+      var hashQueries = await Promise.all([
+        window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_verifyProof', [cleanHex], state.timeoutMs),
+        window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_getRecentBlocks', [], state.timeoutMs),
+        window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_getTransactionByHash', [q], state.timeoutMs)
+      ]);
+
+      var proofRes = hashQueries[0];
+      var blocksRes = hashQueries[1];
+      var txRes = hashQueries[2];
+
+      var matchedBlock = null;
+      if (blocksRes.ok && Array.isArray(blocksRes.result)) {
+        matchedBlock = blocksRes.result.find(function (b) {
+          var bh = (b && (b.hash || b.hash_hex || b.block_hash) || '').replace(/^0x/i, '').toLowerCase();
+          return bh === cleanHex;
+        }) || null;
+      }
+
+      if (txRes.ok && txRes.result) {
+        out.textContent = JSON.stringify(
+          { query_type: 'TRANSACTION_HASH', hash: cleanHex, transaction: txRes.result },
+          null,
+          2
+        );
+        return;
+      }
+      if (matchedBlock) {
+        out.textContent = JSON.stringify(
+          { query_type: 'BLOCK_HASH', hash: cleanHex, block: matchedBlock },
+          null,
+          2
+        );
+        return;
+      }
+      if (proofRes.ok && proofRes.result && proofRes.result.verified) {
+        out.textContent = JSON.stringify(
+          { query_type: 'DOCUMENT_PROOF', hash: cleanHex, proof: proofRes.result },
+          null,
+          2
+        );
+        return;
+      }
+
+      if (proofRes.networkError && blocksRes.networkError && txRes.networkError) {
+        out.textContent = JSON.stringify(
+          {
+            query_type: 'HASH_LOOKUP',
+            hash: cleanHex,
+            status: 'Testnet RPC Offline / Unreachable',
+            rpc_endpoint: state.rpcUrl
+          },
+          null,
+          2
+        );
+        return;
+      }
+
       out.textContent = JSON.stringify(
-        tx || {
-          query_type: 'TRANSACTION_HASH',
-          txid: q,
-          status: 'Transaction not found in mempool/ledger or Testnet RPC Offline / Standby',
-          rpc_endpoint: state.rpcUrl
+        {
+          query_type: 'HASH_LOOKUP',
+          hash: cleanHex,
+          rpc_endpoint: state.rpcUrl,
+          block_match: null,
+          document_proof: formatRpcResultOrError(proofRes),
+          transaction:
+            txRes.error && txRes.error.code === -32601
+              ? 'eqx_getTransactionByHash not exposed by this node'
+              : formatRpcResultOrError(txRes)
         },
         null,
         2
@@ -318,20 +571,66 @@
       return;
     }
 
-    var results = await Promise.all([
-      window.EQXSite.rpcPost(state.rpcUrl, 'eqx_validateAddress', [q], state.timeoutMs),
-      window.EQXSite.rpcPost(state.rpcUrl, 'eqx_getBalance', [q], state.timeoutMs),
-      window.EQXSite.rpcPost(state.rpcUrl, 'eqx_getAddressUtxos', [q], state.timeoutMs)
+    // 3. @name.eqx Handle lookup
+    var isNameHandle = q.charAt(0) === '@' || /\.eqx$/i.test(q);
+    if (isNameHandle) {
+      var nameQueries = await Promise.all([
+        window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_resolveName', [q], state.timeoutMs),
+        window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_getBalance', [q], state.timeoutMs)
+      ]);
+      var nameRes = nameQueries[0];
+      var nameBalRes = nameQueries[1];
+      var nameUtxos = null;
+
+      if (nameRes.ok && nameRes.result && nameRes.result.found && nameRes.result.owner_address) {
+        var utxoForOwner = await window.EQXSite.rpcCallDetailed(
+          state.rpcUrl,
+          'eqx_getUtxos',
+          [nameRes.result.owner_address],
+          state.timeoutMs
+        );
+        nameUtxos = formatRpcResultOrError(utxoForOwner);
+      }
+
+      out.textContent = JSON.stringify(
+        {
+          query_type: 'NAME_HANDLE_INSPECTION',
+          handle: q,
+          rpc_endpoint: state.rpcUrl,
+          name_resolution: formatRpcResultOrError(nameRes),
+          balance: formatRpcResultOrError(nameBalRes),
+          utxos: nameUtxos
+        },
+        null,
+        2
+      );
+      return;
+    }
+
+    // 4. Address lookup (E... Base58Check)
+    var addrQueries = await Promise.all([
+      window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_getBalance', [q], state.timeoutMs),
+      window.EQXSite.rpcCallDetailed(state.rpcUrl, 'eqx_getUtxos', [q], state.timeoutMs)
     ]);
+    var balRes = addrQueries[0];
+    var utxoRes = addrQueries[1];
+
+    if (!utxoRes.ok && !utxoRes.networkError && utxoRes.error && utxoRes.error.code === -32601) {
+      utxoRes = await window.EQXSite.rpcCallDetailed(
+        state.rpcUrl,
+        'eqx_getAddressUtxos',
+        [q],
+        state.timeoutMs
+      );
+    }
 
     out.textContent = JSON.stringify(
       {
         query_type: 'ADDRESS_INSPECTION',
         address: q,
         rpc_endpoint: state.rpcUrl,
-        validation: results[0] || 'RPC Offline / Unavailable',
-        balance: results[1] || 'RPC Offline / Unavailable',
-        utxos: results[2] || 'RPC Offline / Unavailable'
+        balance: formatRpcResultOrError(balRes),
+        utxos: formatRpcResultOrError(utxoRes)
       },
       null,
       2
@@ -363,22 +662,29 @@
       if (cfg.timeoutMs) {
         state.timeoutMs = cfg.timeoutMs;
       }
+      if (cfg.defaultChainId) {
+        state.defaultChainId = cfg.defaultChainId;
+      }
     }
 
     var savedUrl = '';
     try {
       savedUrl = window.localStorage.getItem(STORAGE_KEY) || '';
+      if (isLegacyPlaceholderUrl(savedUrl)) {
+        window.localStorage.removeItem(STORAGE_KEY);
+        savedUrl = '';
+      }
     } catch (_e) {}
 
-    state.rpcUrl = isValidHttpsUrl(savedUrl) ? savedUrl : state.defaultRpcUrl;
+    state.rpcUrl = isValidRpcUrl(savedUrl) ? savedUrl : state.defaultRpcUrl;
     if (rpcInput) rpcInput.value = state.rpcUrl;
 
     if (rpcForm) {
       rpcForm.addEventListener('submit', function (e) {
         e.preventDefault();
         var nextUrl = (rpcInput.value || '').trim();
-        if (!isValidHttpsUrl(nextUrl)) {
-          window.EQXSite.showToast('Please enter a valid HTTPS RPC URL (https://...)');
+        if (!isValidRpcUrl(nextUrl)) {
+          window.EQXSite.showToast('Please enter a valid HTTPS RPC URL (or http://localhost / 127.0.0.1)');
           rpcInput.focus();
           return;
         }

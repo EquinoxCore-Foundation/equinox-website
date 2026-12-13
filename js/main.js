@@ -170,11 +170,36 @@
     }
   }
 
-  async function rpcPost(url, method, params, timeoutMs) {
+  var DEFAULT_TIMEOUT_MS = 15000;
+  var LEGACY_PLACEHOLDER_URLS = [
+    'https://testnet-rpc.equinoxfoundation.org/v1',
+    'https://rpc.equinoxfoundation.org/v1',
+    'https://rpc-eu.equinoxfoundation.org/v1',
+    'https://rpc-sg.equinoxfoundation.org/v1'
+  ];
+
+  function toFiniteNumber(val) {
+    if (typeof val === 'number' && isFinite(val)) return val;
+    if (typeof val === 'string' && val.trim() !== '') {
+      var parsed = Number(val);
+      if (isFinite(parsed)) return parsed;
+    }
+    return null;
+  }
+
+  function firstFiniteNumber() {
+    for (var i = 0; i < arguments.length; i++) {
+      var n = toFiniteNumber(arguments[i]);
+      if (n !== null) return n;
+    }
+    return null;
+  }
+
+  async function rpcCallDetailed(url, method, params, timeoutMs) {
     var controller = new AbortController();
     var timer = window.setTimeout(function () {
       controller.abort();
-    }, timeoutMs || 4000);
+    }, timeoutMs || DEFAULT_TIMEOUT_MS);
 
     try {
       var res = await fetch(url, {
@@ -188,12 +213,41 @@
         }),
         signal: controller.signal
       });
+      if (!res.ok) {
+        return { ok: false, networkError: false, httpStatus: res.status, error: null, result: null };
+      }
+      var payload = await res.json();
+      if (payload && payload.error) {
+        return { ok: false, networkError: false, httpStatus: res.status, error: payload.error, result: null };
+      }
+      if (payload && typeof payload.result !== 'undefined') {
+        return { ok: true, networkError: false, httpStatus: res.status, error: null, result: payload.result };
+      }
+      return { ok: false, networkError: false, httpStatus: res.status, error: null, result: null };
+    } catch (_err) {
+      return { ok: false, networkError: true, httpStatus: 0, error: null, result: null };
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  async function rpcPost(url, method, params, timeoutMs) {
+    var res = await rpcCallDetailed(url, method, params, timeoutMs);
+    return res.ok ? res.result : null;
+  }
+
+  async function fetchHealthJson(url, timeoutMs) {
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, timeoutMs || DEFAULT_TIMEOUT_MS);
+
+    try {
+      var healthUrl = url.replace(/\/+$/, '') + '/health';
+      var res = await fetch(healthUrl, { cache: 'no-store', signal: controller.signal });
       if (!res.ok) return null;
       var payload = await res.json();
-      if (payload && !payload.error && typeof payload.result !== 'undefined') {
-        return payload.result;
-      }
-      return null;
+      return payload && typeof payload === 'object' ? payload : null;
     } catch (_err) {
       return null;
     } finally {
@@ -201,14 +255,56 @@
     }
   }
 
+  function normalizeNodeStatus(raw, fallbackChainId) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    var height = firstFiniteNumber(raw.tip_height, raw.height, raw.best_height, raw.block_height);
+    var chainId = firstFiniteNumber(raw.chain_id, raw.chainId, fallbackChainId);
+    if (height === null && chainId === null) return null;
+
+    var finalizedHeight = firstFiniteNumber(raw.finalized_height, raw.finalizedHeight);
+    if (finalizedHeight === null && height !== null) {
+      finalizedHeight = Math.max(0, height - 10);
+    }
+
+    return {
+      network: raw.network || 'equinox-testnet',
+      chainId: chainId !== null ? chainId : 9333,
+      bestHeight: height !== null ? height : 0,
+      finalizedHeight: finalizedHeight !== null ? finalizedHeight : 0,
+      tipHash: raw.tip_hash || raw.tipHash || raw.tip_hash_hex || '',
+      stateRoot: raw.state_root || '',
+      peers: firstFiniteNumber(raw.connected_peers, raw.peers, raw.active_peers) || 0,
+      mempoolCount: firstFiniteNumber(raw.pending_txns, raw.mempool_tx_count, raw.pendingTransactions) || 0,
+      utxoCount: firstFiniteNumber(raw.utxo_count),
+      totalTxns: firstFiniteNumber(raw.total_txns),
+      totalAddresses: firstFiniteNumber(raw.total_addresses),
+      registeredNames: firstFiniteNumber(raw.registered_names),
+      anchoredProofs: firstFiniteNumber(raw.anchored_proofs),
+      circulatingSupplyAtomic: raw.circulating_supply_atomic || null,
+      maxSupplyAtomic: raw.max_supply_atomic || null
+    };
+  }
+
+  async function fetchNodeStatus(url, timeoutMs, fallbackChainId) {
+    var methods = ['eqx_getMetrics', 'eqx_getChainInfo', 'eqx_getNodeStatus', 'eqx_getExplorerStats'];
+    for (var i = 0; i < methods.length; i++) {
+      var res = await rpcCallDetailed(url, methods[i], [], timeoutMs);
+      if (res.ok) {
+        var normalized = normalizeNodeStatus(res.result, fallbackChainId);
+        if (normalized) return normalized;
+      } else if (res.networkError) {
+        break;
+      }
+    }
+
+    var health = await fetchHealthJson(url, timeoutMs);
+    return normalizeNodeStatus(health, fallbackChainId);
+  }
+
   async function loadEquinoxRpcCandidates() {
-    var fallbackList = [
-      'https://testnet-rpc.equinoxfoundation.org/v1',
-      'https://rpc.equinoxfoundation.org/v1',
-      'https://rpc-eu.equinoxfoundation.org/v1',
-      'https://rpc-sg.equinoxfoundation.org/v1'
-    ];
-    var timeoutMs = 4500;
+    var fallbackList = ['https://equinox-core.onrender.com'];
+    var timeoutMs = DEFAULT_TIMEOUT_MS;
     var defaultChainId = 9333;
 
     try {
@@ -216,7 +312,10 @@
       if (res.ok) {
         var cfg = await res.json();
         if (cfg && cfg.failoverPolicy && cfg.failoverPolicy.requestTimeoutMs) {
-          timeoutMs = Math.min(Number(cfg.failoverPolicy.requestTimeoutMs) || 4500, 6000);
+          var configuredTimeout = Number(cfg.failoverPolicy.requestTimeoutMs);
+          if (isFinite(configuredTimeout) && configuredTimeout > 0) {
+            timeoutMs = Math.min(Math.max(configuredTimeout, 4000), 30000);
+          }
         }
         var endpoints = [];
         var nets = (cfg && cfg.networks) || {};
@@ -250,49 +349,47 @@
     var heightEl = bar.querySelector('[data-stat-height]');
     var peersEl = bar.querySelector('[data-stat-peers]');
     var mempoolEl = bar.querySelector('[data-stat-mempool]');
+    var isRefreshing = false;
 
     async function refreshStatusBar() {
-      var info = await loadEquinoxRpcCandidates();
-      var liveData = null;
+      if (isRefreshing) return;
+      isRefreshing = true;
 
-      for (var i = 0; i < info.endpoints.length; i++) {
-        var endpoint = info.endpoints[i];
-        var st = await rpcPost(endpoint, 'eqx_getNodeStatus', [], info.timeoutMs);
-        if (st && (typeof st.best_height === 'number' || typeof st.chain_id === 'number')) {
-          liveData = st;
-          break;
-        }
-      }
+      try {
+        var info = await loadEquinoxRpcCandidates();
+        var liveData = null;
 
-      if (liveData) {
-        if (pillEl) {
-          pillEl.classList.remove('is-standby');
-          pillEl.classList.add('is-online');
+        for (var i = 0; i < info.endpoints.length; i++) {
+          var status = await fetchNodeStatus(info.endpoints[i], info.timeoutMs, info.defaultChainId);
+          if (status) {
+            liveData = status;
+            break;
+          }
         }
-        if (pillTextEl) pillTextEl.textContent = 'Testnet RPC Online';
-        if (chainEl) chainEl.textContent = String(liveData.chain_id || info.defaultChainId || 9333);
-        if (heightEl) {
-          heightEl.textContent =
-            typeof liveData.best_height === 'number' ? '#' + liveData.best_height.toLocaleString() : '#0';
+
+        if (liveData) {
+          if (pillEl) {
+            pillEl.classList.remove('is-standby');
+            pillEl.classList.add('is-online');
+          }
+          if (pillTextEl) pillTextEl.textContent = 'Testnet RPC Online';
+          if (chainEl) chainEl.textContent = String(liveData.chainId || info.defaultChainId || 9333);
+          if (heightEl) heightEl.textContent = '#' + liveData.bestHeight.toLocaleString();
+          if (peersEl) peersEl.textContent = String(liveData.peers);
+          if (mempoolEl) mempoolEl.textContent = liveData.mempoolCount + ' Pending';
+        } else {
+          if (pillEl) {
+            pillEl.classList.remove('is-online');
+            pillEl.classList.add('is-standby');
+          }
+          if (pillTextEl) pillTextEl.textContent = 'Testnet RPC Offline / Standby';
+          if (chainEl) chainEl.textContent = String(info.defaultChainId || 9333);
+          if (heightEl) heightEl.textContent = 'Standby';
+          if (peersEl) peersEl.textContent = '0';
+          if (mempoolEl) mempoolEl.textContent = '0 Pending';
         }
-        if (peersEl) {
-          peersEl.textContent =
-            typeof liveData.active_peers === 'number' ? String(liveData.active_peers) : '0';
-        }
-        if (mempoolEl) {
-          var txCount = typeof liveData.mempool_tx_count === 'number' ? liveData.mempool_tx_count : 0;
-          mempoolEl.textContent = txCount + ' Pending';
-        }
-      } else {
-        if (pillEl) {
-          pillEl.classList.remove('is-online');
-          pillEl.classList.add('is-standby');
-        }
-        if (pillTextEl) pillTextEl.textContent = 'Testnet RPC Offline / Standby';
-        if (chainEl) chainEl.textContent = String(info.defaultChainId || 9333);
-        if (heightEl) heightEl.textContent = 'Standby';
-        if (peersEl) peersEl.textContent = '0';
-        if (mempoolEl) mempoolEl.textContent = '0 Pending';
+      } finally {
+        isRefreshing = false;
       }
     }
 
@@ -301,8 +398,13 @@
   }
 
   window.EQXSite = {
+    LEGACY_PLACEHOLDER_URLS: LEGACY_PLACEHOLDER_URLS,
+    toFiniteNumber: toFiniteNumber,
     loadEquinoxRpcCandidates: loadEquinoxRpcCandidates,
+    rpcCallDetailed: rpcCallDetailed,
     rpcPost: rpcPost,
+    fetchNodeStatus: fetchNodeStatus,
+    normalizeNodeStatus: normalizeNodeStatus,
     showToast: showToast
   };
 
