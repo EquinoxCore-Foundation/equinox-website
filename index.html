@@ -332,15 +332,27 @@
           </p>
         </div>
 
-        <div class="tab-bar" role="tablist" aria-label="Download Categories">
-          <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab-target="super-wallet">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="16" cy="12" r="2" /></svg>
-            Equinox Super Wallet
-          </button>
-          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="l1-node" id="node-downloads">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2" /><rect x="2" y="13" width="20" height="8" rx="2" /><line x1="6" y1="7" x2="6.01" y2="7" /><line x1="6" y1="17" x2="6.01" y2="17" /></svg>
-            Equinox Core L1 Node
-          </button>
+        <div class="downloads-toolbar">
+          <div class="tab-bar" role="tablist" aria-label="Download Categories">
+            <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab-target="super-wallet">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="16" cy="12" r="2" /></svg>
+              Equinox Super Wallet
+            </button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab-target="l1-node" id="node-downloads">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="8" rx="2" /><rect x="2" y="13" width="20" height="8" rx="2" /><line x1="6" y1="7" x2="6.01" y2="7" /><line x1="6" y1="17" x2="6.01" y2="17" /></svg>
+              Equinox Core L1 Node
+            </button>
+          </div>
+
+          <div class="release-status-group" data-release-bar aria-live="polite">
+            <a class="badge badge-gold release-tag-badge" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer" data-release-tag-link>
+              <span class="dot" aria-hidden="true"></span>
+              <span data-release-tag>Latest Release</span>
+            </a>
+            <a class="badge badge-cyan release-sha-link" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer" data-release-sha-link hidden>
+              SHA256SUMS.txt
+            </a>
+          </div>
         </div>
 
         <!-- Tab 1: Equinox Super Wallet -->
@@ -350,7 +362,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-gold">Windows x64 (.exe)</span>
-                  <span class="badge badge-emerald">Direct Release</span>
+                  <span class="badge badge-emerald" data-download-badge="windows-wallet">Direct Release</span>
                 </div>
                 <h3 class="card-title">Windows Desktop Wallet</h3>
                 <p class="card-text">
@@ -362,9 +374,9 @@
                 </div>
               </div>
               <div>
-                <p class="download-meta">Artifact: Equinox-Super-Wallet-Windows-x64.exe &middot; Testnet Ready</p>
+                <p class="download-meta" data-download-meta="windows-wallet">Artifact: Equinox-Super-Wallet-Windows-x64.exe &middot; Testnet Ready</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .exe (GitHub Releases)</a>
+                  <a class="btn btn-primary btn-sm" data-download-asset="windows-wallet" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/Equinox-Super-Wallet-Windows-x64.exe" target="_blank" rel="noopener noreferrer">Download .exe</a>
                   <a class="btn btn-ghost btn-sm" href="security.html">Verify Guide</a>
                 </div>
               </div>
@@ -374,7 +386,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-cyan">Linux x86_64</span>
-                  <span class="badge badge-emerald">Direct Release</span>
+                  <span class="badge badge-emerald" data-download-badge="linux-wallet">Direct Release</span>
                 </div>
                 <h3 class="card-title">Linux Desktop Wallet</h3>
                 <p class="card-text">
@@ -386,9 +398,9 @@
                 </div>
               </div>
               <div>
-                <p class="download-meta">Artifact: Equinox-Super-Wallet-Linux-x64 &middot; Testnet Ready</p>
+                <p class="download-meta" data-download-meta="linux-wallet">Artifact: Equinox-Super-Wallet-Linux-x64 &middot; Testnet Ready</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-cyan btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Linux (GitHub Releases)</a>
+                  <a class="btn btn-cyan btn-sm" data-download-asset="linux-wallet" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/Equinox-Super-Wallet-Linux-x64" target="_blank" rel="noopener noreferrer">Download Linux</a>
                   <a class="btn btn-ghost btn-sm" href="security.html">Audit Details</a>
                 </div>
               </div>
@@ -398,7 +410,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-emerald">Android 9.0+ (.apk)</span>
-                  <span class="badge badge-emerald">Direct Release</span>
+                  <span class="badge badge-emerald" data-download-badge="android-apk">Direct Release</span>
                 </div>
                 <h3 class="card-title">Android APK Build</h3>
                 <p class="card-text">
@@ -410,9 +422,9 @@
                 </div>
               </div>
               <div>
-                <p class="download-meta">Artifact: Equinox-Super-Wallet.apk &middot; Signed Release</p>
+                <p class="download-meta" data-download-meta="android-apk">Artifact: Equinox-Super-Wallet.apk &middot; Signed Release</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-secondary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .apk (GitHub Releases)</a>
+                  <a class="btn btn-secondary btn-sm" data-download-asset="android-apk" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/Equinox-Super-Wallet.apk" target="_blank" rel="noopener noreferrer">Download .apk</a>
                   <a class="btn btn-ghost btn-sm" href="contact.html">Support</a>
                 </div>
               </div>
@@ -422,7 +434,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-gold">Chromium MV3 (.zip)</span>
-                  <span class="badge badge-emerald">Direct Release</span>
+                  <span class="badge badge-emerald" data-download-badge="browser-extension">Direct Release</span>
                 </div>
                 <h3 class="card-title">Chrome / Edge Extension (.zip)</h3>
                 <p class="card-text">
@@ -434,9 +446,9 @@
                 </div>
               </div>
               <div>
-                <p class="download-meta">Artifact: Equinox-Super-Wallet-Extension.zip &middot; MV3</p>
+                <p class="download-meta" data-download-meta="browser-extension">Artifact: Equinox-Super-Wallet-Extension.zip &middot; MV3</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download .zip (GitHub Releases)</a>
+                  <a class="btn btn-primary btn-sm" data-download-asset="browser-extension" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/Equinox-Super-Wallet-Extension.zip" target="_blank" rel="noopener noreferrer">Download .zip</a>
                   <a class="btn btn-ghost btn-sm" href="privacy.html#permissions">Permission Rationale</a>
                 </div>
               </div>
@@ -476,7 +488,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-gold">Windows x64 (.exe)</span>
-                  <span class="badge badge-emerald">L1 Full Node + Miner</span>
+                  <span class="badge badge-emerald" data-download-badge="windows-node">L1 Full Node + Miner</span>
                 </div>
                 <h3 class="card-title">Equinox Core Windows Node (.exe)</h3>
                 <p class="card-text">
@@ -484,13 +496,13 @@
                   UTXO chainstate, and JSON-RPC 2.0 server (Chain ID 9333).
                 </p>
                 <div class="sha-note">
-                  <strong>SHA-256 Verification:</strong> Compare <code>certutil -hashfile equinox-core.exe SHA256</code> against the GitHub Release checksum file.
+                  <strong>SHA-256 Verification:</strong> Compare <code>certutil -hashfile equinox-core-windows-x64.exe SHA256</code> against the GitHub Release checksum file.
                 </div>
               </div>
               <div>
-                <p class="download-meta">Binary: equinox-core.exe &middot; Ports: 9332 (P2P) / 9333 (RPC)</p>
+                <p class="download-meta" data-download-meta="windows-node">Binary: equinox-core-windows-x64.exe &middot; Ports: 9332 (P2P) / 9333 (RPC)</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-primary btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Windows Node (.exe)</a>
+                  <a class="btn btn-primary btn-sm" data-download-asset="windows-node" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/equinox-core-windows-x64.exe" target="_blank" rel="noopener noreferrer">Download Windows Node (.exe)</a>
                   <a class="btn btn-ghost btn-sm" href="#node-testnet">CLI Quickstart</a>
                 </div>
               </div>
@@ -500,7 +512,7 @@
               <div>
                 <div class="download-header-row">
                   <span class="badge badge-cyan">Linux x86_64 Static Binary</span>
-                  <span class="badge badge-emerald">L1 Full Node + Seed</span>
+                  <span class="badge badge-emerald" data-download-badge="linux-node">L1 Full Node + Seed</span>
                 </div>
                 <h3 class="card-title">Equinox Core Linux Server Binary</h3>
                 <p class="card-text">
@@ -508,13 +520,13 @@
                   daemons with WAL crash-recovery and anti-Eclipse subnet guards.
                 </p>
                 <div class="sha-note">
-                  <strong>SHA-256 Verification:</strong> Verify <code>sha256sum equinox-core</code> against the signed release manifest before starting systemd service.
+                  <strong>SHA-256 Verification:</strong> Verify <code>sha256sum equinox-core-linux-x64</code> against the signed release manifest before starting systemd service.
                 </div>
               </div>
               <div>
-                <p class="download-meta">Binary: equinox-core (ELF x64) &middot; Rust Memory-Safe</p>
+                <p class="download-meta" data-download-meta="linux-node">Binary: equinox-core-linux-x64 (ELF x64) &middot; Rust Memory-Safe</p>
                 <div class="cta-group" style="margin-bottom: 0;">
-                  <a class="btn btn-cyan btn-sm" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest" target="_blank" rel="noopener noreferrer">Download Linux Binary</a>
+                  <a class="btn btn-cyan btn-sm" data-download-asset="linux-node" href="https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest/download/equinox-core-linux-x64" target="_blank" rel="noopener noreferrer">Download Linux Binary</a>
                   <a class="btn btn-ghost btn-sm" href="#node-testnet">Server Commands</a>
                 </div>
               </div>

@@ -170,6 +170,310 @@
     }
   }
 
+  var GITHUB_RELEASE_API = 'https://api.github.com/repos/EquinoxCore-Foundation/equinox-core/releases/latest';
+  var GITHUB_RELEASE_FALLBACK_URL = 'https://github.com/EquinoxCore-Foundation/equinox-core/releases/latest';
+  var RELEASE_CACHE_KEY = 'eqx_github_latest_release_v1';
+  var RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
+
+  function isNonBinaryMetaFile(lowerName) {
+    return /\.(txt|sha256|sha512|sig|asc|minisig|json)$/i.test(lowerName);
+  }
+
+  var RELEASE_ASSET_RULES = {
+    'windows-wallet': {
+      exactNames: ['equinox-super-wallet-windows-x64.exe'],
+      match: function (n) {
+        return !isNonBinaryMetaFile(n) && n.indexOf('wallet') !== -1 && n.endsWith('.exe');
+      }
+    },
+    'linux-wallet': {
+      exactNames: ['equinox-super-wallet-linux-x64'],
+      match: function (n) {
+        return (
+          !isNonBinaryMetaFile(n) &&
+          n.indexOf('wallet') !== -1 &&
+          (n.indexOf('linux') !== -1 || n.endsWith('.appimage'))
+        );
+      }
+    },
+    'android-apk': {
+      exactNames: ['equinox-super-wallet.apk'],
+      match: function (n) {
+        return !isNonBinaryMetaFile(n) && n.endsWith('.apk');
+      }
+    },
+    'browser-extension': {
+      exactNames: ['equinox-super-wallet-extension.zip'],
+      match: function (n) {
+        return (
+          !isNonBinaryMetaFile(n) &&
+          n.endsWith('.zip') &&
+          (n.indexOf('extension') !== -1 || n.indexOf('wallet') !== -1)
+        );
+      }
+    },
+    'windows-node': {
+      exactNames: ['equinox-core-windows-x64.exe'],
+      match: function (n) {
+        return (
+          !isNonBinaryMetaFile(n) &&
+          n.indexOf('wallet') === -1 &&
+          n.indexOf('equinox-core') !== -1 &&
+          n.endsWith('.exe')
+        );
+      }
+    },
+    'linux-node': {
+      exactNames: ['equinox-core-linux-x64'],
+      match: function (n) {
+        return (
+          !isNonBinaryMetaFile(n) &&
+          n.indexOf('wallet') === -1 &&
+          n.indexOf('equinox-core') !== -1 &&
+          (n.indexOf('linux') !== -1 ||
+            (!n.endsWith('.exe') &&
+              !n.endsWith('.apk') &&
+              !n.endsWith('.zip') &&
+              n.indexOf('darwin') === -1 &&
+              n.indexOf('macos') === -1))
+        );
+      }
+    }
+  };
+
+  function formatAssetBytes(bytes) {
+    var n = toFiniteNumber(bytes);
+    if (n === null || n <= 0) return '';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function matchReleaseAsset(assets, rule) {
+    if (!Array.isArray(assets) || !rule) return null;
+    var i;
+    var asset;
+    var lowerName;
+
+    for (i = 0; i < assets.length; i++) {
+      asset = assets[i];
+      if (!asset || typeof asset.name !== 'string' || !asset.browser_download_url) continue;
+      lowerName = asset.name.toLowerCase();
+      if (rule.exactNames && rule.exactNames.indexOf(lowerName) !== -1) {
+        return asset;
+      }
+    }
+
+    for (i = 0; i < assets.length; i++) {
+      asset = assets[i];
+      if (!asset || typeof asset.name !== 'string' || !asset.browser_download_url) continue;
+      lowerName = asset.name.toLowerCase();
+      if (rule.match && rule.match(lowerName)) {
+        return asset;
+      }
+    }
+
+    return null;
+  }
+
+  function findSha256SumsAsset(assets) {
+    if (!Array.isArray(assets)) return null;
+    var i;
+    var asset;
+    var lowerName;
+
+    for (i = 0; i < assets.length; i++) {
+      asset = assets[i];
+      if (!asset || typeof asset.name !== 'string' || !asset.browser_download_url) continue;
+      lowerName = asset.name.toLowerCase();
+      if (lowerName === 'sha256sums.txt') return asset;
+    }
+
+    for (i = 0; i < assets.length; i++) {
+      asset = assets[i];
+      if (!asset || typeof asset.name !== 'string' || !asset.browser_download_url) continue;
+      lowerName = asset.name.toLowerCase();
+      if (lowerName.indexOf('sha256sums') !== -1) return asset;
+    }
+
+    return null;
+  }
+
+  function sanitizeReleasePayload(raw) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.assets)) return null;
+    var assets = [];
+    for (var i = 0; i < raw.assets.length; i++) {
+      var a = raw.assets[i];
+      if (!a || typeof a.name !== 'string' || typeof a.browser_download_url !== 'string') continue;
+      assets.push({
+        name: a.name,
+        browser_download_url: a.browser_download_url,
+        size: toFiniteNumber(a.size)
+      });
+    }
+    return {
+      tag_name: typeof raw.tag_name === 'string' ? raw.tag_name : '',
+      name: typeof raw.name === 'string' ? raw.name : '',
+      html_url: typeof raw.html_url === 'string' && raw.html_url ? raw.html_url : GITHUB_RELEASE_FALLBACK_URL,
+      published_at: typeof raw.published_at === 'string' ? raw.published_at : '',
+      assets: assets
+    };
+  }
+
+  function readReleaseCache() {
+    try {
+      if (!window.sessionStorage) return null;
+      var raw = window.sessionStorage.getItem(RELEASE_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (
+        !parsed ||
+        typeof parsed.timestamp !== 'number' ||
+        Date.now() - parsed.timestamp >= RELEASE_CACHE_TTL_MS
+      ) {
+        return null;
+      }
+      return sanitizeReleasePayload(parsed.data);
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function writeReleaseCache(releaseData) {
+    try {
+      if (!window.sessionStorage || !releaseData) return;
+      window.sessionStorage.setItem(
+        RELEASE_CACHE_KEY,
+        JSON.stringify({
+          timestamp: Date.now(),
+          data: releaseData
+        })
+      );
+    } catch (_err) {}
+  }
+
+  async function fetchLatestGitHubRelease() {
+    var cached = readReleaseCache();
+    if (cached) return cached;
+
+    var controller = new AbortController();
+    var timer = window.setTimeout(function () {
+      controller.abort();
+    }, 8000);
+
+    try {
+      var res = await fetch(GITHUB_RELEASE_API, {
+        headers: { Accept: 'application/vnd.github+json' },
+        signal: controller.signal
+      });
+      if (!res.ok) return null;
+      var raw = await res.json();
+      var sanitized = sanitizeReleasePayload(raw);
+      if (!sanitized) return null;
+      writeReleaseCache(sanitized);
+      return sanitized;
+    } catch (_err) {
+      return null;
+    } finally {
+      window.clearTimeout(timer);
+    }
+  }
+
+  function applyLatestReleaseToDom(release) {
+    if (!release) return;
+    var tag = (release.tag_name || release.name || '').trim();
+    var releasePageUrl = release.html_url || GITHUB_RELEASE_FALLBACK_URL;
+
+    var tagEl = document.querySelector('[data-release-tag]');
+    var tagLinkEl = document.querySelector('[data-release-tag-link]');
+    if (tagEl && tag) {
+      tagEl.textContent = 'Latest Release: ' + tag;
+    }
+    if (tagLinkEl) {
+      tagLinkEl.href = releasePageUrl;
+    }
+
+    var shaLinkEl = document.querySelector('[data-release-sha-link]');
+    var shaAsset = findSha256SumsAsset(release.assets);
+    if (shaLinkEl) {
+      if (shaAsset && shaAsset.browser_download_url) {
+        shaLinkEl.href = shaAsset.browser_download_url;
+        shaLinkEl.textContent = shaAsset.name;
+        shaLinkEl.hidden = false;
+      } else {
+        shaLinkEl.hidden = true;
+      }
+    }
+
+    var buttons = document.querySelectorAll('[data-download-asset]');
+    buttons.forEach(function (btn) {
+      var key = btn.getAttribute('data-download-asset');
+      var rule = RELEASE_ASSET_RULES[key];
+      if (!rule) return;
+
+      var defaultLabel = btn.getAttribute('data-default-label') || btn.textContent.trim();
+      btn.setAttribute('data-default-label', defaultLabel);
+
+      var metaEl = document.querySelector('[data-download-meta="' + key + '"]');
+      if (metaEl && !metaEl.getAttribute('data-default-meta')) {
+        metaEl.setAttribute('data-default-meta', metaEl.textContent.trim());
+      }
+
+      var badgeEl = document.querySelector('[data-download-badge="' + key + '"]');
+      if (badgeEl && !badgeEl.getAttribute('data-default-badge')) {
+        badgeEl.setAttribute('data-default-badge', badgeEl.textContent.trim());
+      }
+
+      var asset = matchReleaseAsset(release.assets, rule);
+      if (asset) {
+        btn.href = asset.browser_download_url;
+        btn.textContent = defaultLabel;
+        btn.classList.remove('is-release-fallback');
+        btn.title = 'Download ' + asset.name + (tag ? ' (' + tag + ')' : '');
+
+        if (metaEl) {
+          var sizeLabel = formatAssetBytes(asset.size);
+          var parts = ['Asset: ' + asset.name];
+          if (tag) parts.push(tag);
+          if (sizeLabel) parts.push(sizeLabel);
+          metaEl.textContent = parts.join(' \u00b7 ');
+        }
+
+        if (badgeEl) {
+          var defaultBadge = badgeEl.getAttribute('data-default-badge') || 'Direct Release';
+          badgeEl.textContent = tag ? defaultBadge + ' \u00b7 ' + tag : defaultBadge;
+          badgeEl.classList.remove('badge-coming-soon');
+          badgeEl.classList.add('badge-emerald');
+        }
+      } else {
+        btn.href = releasePageUrl;
+        btn.textContent = tag ? 'View Release (' + tag + ')' : 'View Release Page';
+        btn.classList.add('is-release-fallback');
+        btn.title = 'Binary not yet attached to ' + (tag || 'this release') + ' — open GitHub release page';
+
+        if (metaEl) {
+          metaEl.textContent =
+            'Pending in ' + (tag || 'latest release') + ' \u00b7 Opens GitHub release page';
+        }
+
+        if (badgeEl) {
+          badgeEl.textContent = 'Release Page Fallback';
+          badgeEl.classList.remove('badge-emerald');
+          badgeEl.classList.add('badge-coming-soon');
+        }
+      }
+    });
+  }
+
+  function initReleaseDownloads() {
+    if (!document.querySelector('[data-download-asset]')) return;
+    fetchLatestGitHubRelease().then(function (release) {
+      if (release) {
+        applyLatestReleaseToDom(release);
+      }
+    });
+  }
+
   var DEFAULT_TIMEOUT_MS = 15000;
   var LEGACY_PLACEHOLDER_URLS = [
     'https://testnet-rpc.equinoxfoundation.org/v1',
@@ -405,7 +709,12 @@
     rpcPost: rpcPost,
     fetchNodeStatus: fetchNodeStatus,
     normalizeNodeStatus: normalizeNodeStatus,
-    showToast: showToast
+    showToast: showToast,
+    RELEASE_ASSET_RULES: RELEASE_ASSET_RULES,
+    matchReleaseAsset: matchReleaseAsset,
+    findSha256SumsAsset: findSha256SumsAsset,
+    fetchLatestGitHubRelease: fetchLatestGitHubRelease,
+    applyLatestReleaseToDom: applyLatestReleaseToDom
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -413,6 +722,7 @@
     initActiveNavLinks();
     initCopyButtons();
     initDownloadTabs();
+    initReleaseDownloads();
     initTestnetStatusBar();
   });
 })();

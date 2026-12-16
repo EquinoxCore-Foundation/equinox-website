@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EquinoxScan — Equinox Core (EQX) Live Block &amp; Mempool Explorer</title>
-  <meta name="description" content="Official EquinoxScan Layer-1 Block Explorer: live Chain ID 9333 telemetry, custom HTTPS RPC endpoint support, 5-second auto-refresh, latest blocks, live mempool, and Block/TxID/Address lookup.">
+  <title>EquinoxScan — Equinox Core (EQX) L1 Explorer, Tx Inspector &amp; MCP Portal</title>
+  <meta name="description" content="Official EquinoxScan Layer-1 Block Explorer: Solana &amp; Hyperliquid-inspired telemetry for Equinox Core (Chain ID 9333), custom RPC switcher, live ledger, @builder.eqx leaderboard, UTXO Tx Inspector, and MCP Feature Gates.">
   <meta name="theme-color" content="#070B14">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="explorer-page">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -53,6 +53,76 @@
       </nav>
 
       <div class="nav-actions">
+        <!-- Network & Custom RPC Switcher -->
+        <div class="net-switcher" id="netSwitcher">
+          <button
+            class="net-switcher-btn"
+            id="netSwitcherBtn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="netSwitcherMenu"
+          >
+            <span class="net-dot" aria-hidden="true"></span>
+            <span id="netSwitcherLabel">Testnet · 9333</span>
+            <span class="net-latency-chip" id="netLatencyChip">—</span>
+            <svg class="net-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+
+          <div class="net-switcher-menu" id="netSwitcherMenu" role="dialog" aria-label="Network and RPC Switcher" hidden>
+            <div class="net-menu-header">
+              <span>Network &amp; RPC Selector</span>
+              <span class="badge badge-cyan" style="font-size: 0.65rem; padding: 0.14rem 0.5rem;">Chain 9333</span>
+            </div>
+
+            <div class="net-options-list">
+              <button class="net-option is-active" type="button" data-net-preset="testnet">
+                <span>
+                  <span class="net-option-title">Testnet (Chain 9333)</span>
+                  <span class="net-option-sub">https://equinox-core.onrender.com</span>
+                </span>
+                <span class="net-option-badge">Default</span>
+              </button>
+
+              <button class="net-option" type="button" data-net-preset="local">
+                <span>
+                  <span class="net-option-title">Local Node</span>
+                  <span class="net-option-sub">http://127.0.0.1:9333</span>
+                </span>
+                <span class="net-option-badge">Local</span>
+              </button>
+
+              <button class="net-option" type="button" data-net-preset="custom">
+                <span>
+                  <span class="net-option-title">Custom RPC URL</span>
+                  <span class="net-option-sub" id="netCustomPreview">User-defined node (saved locally)</span>
+                </span>
+                <span class="net-option-badge">Custom</span>
+              </button>
+            </div>
+
+            <form class="net-custom-box" id="customRpcForm">
+              <label class="field-label" for="customRpcInput" style="font-size: 0.7rem;">Custom Node RPC URL (Saved in localStorage)</label>
+              <input
+                class="eqx-input"
+                id="customRpcInput"
+                type="url"
+                placeholder="https://my-node.example.com or http://127.0.0.1:9333"
+                autocomplete="off"
+              >
+              <div class="net-custom-actions">
+                <button class="btn btn-cyan btn-sm" type="submit" id="testSaveRpcBtn">Test &amp; Connect</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="resetRpcBtn">Reset Default</button>
+              </div>
+              <div class="net-test-status" id="netTestStatus" aria-live="polite">
+                Active endpoint: https://equinox-core.onrender.com
+              </div>
+            </form>
+          </div>
+        </div>
+
         <a class="btn btn-primary btn-sm nav-cta" href="index.html#downloads">Get Wallet</a>
         <button class="nav-toggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-drawer" data-nav-toggle>
           <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -84,71 +154,66 @@
   </div>
 
   <main id="main-content">
-    <section class="page-hero">
+    <!-- Compact Solana / Hyperliquid-inspired Explorer Hero + Omnibox -->
+    <section class="explorer-hero">
       <div class="container">
-        <div class="panel-header-flex" style="margin-bottom: 0.5rem;">
-          <span class="badge badge-gold">EquinoxScan · Layer-1 Explorer</span>
+        <div class="explorer-hero-top">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem;">
+            <span class="badge badge-gold">EquinoxScan · L1 Terminal</span>
+            <span class="badge badge-cyan" id="activeRpcBadge">https://equinox-core.onrender.com</span>
+          </div>
           <div class="status-pill is-standby" id="expStatusPill">
             <span class="status-dot" aria-hidden="true"></span>
-            <span id="expStatusText">Testnet RPC Offline / Standby</span>
+            <span id="expStatusText">Connecting to Testnet RPC...</span>
           </div>
         </div>
-        <h1>Equinox Core Block &amp; Mempool Explorer</h1>
-        <p class="section-lead" style="max-width: 72ch;">
-          Real-time client-side explorer for <strong>Equinox Core (Chain ID 9333)</strong>. Connect to the default
-          endpoint from <a href="rpc.json">rpc.json</a> or specify any custom HTTPS JSON-RPC 2.0 node URL.
+
+        <h1>Equinox Core Block, Ledger &amp; Builder Explorer</h1>
+        <p class="section-lead" style="max-width: 78ch;">
+          Real-time client-side explorer for <strong>Equinox Core (Chain ID 9333)</strong>. Switch networks from the header,
+          stream live blocks and human-readable transactions, inspect UTXO splits, track <code>@builder.eqx</code> fees, and test MCP JSON-RPC endpoints.
         </p>
+
+        <!-- Omnibox Search -->
+        <form class="explorer-omnibox" id="explorerSearchForm">
+          <label class="field-label" for="explorerSearchInput">Omnibox Search · Block Height, TxID, Block Hash, Address (E...) or @name.eqx</label>
+          <div class="input-group">
+            <input
+              class="eqx-input"
+              id="explorerSearchInput"
+              type="text"
+              placeholder="Search Height (0), 64-hex TxID / Block Hash, Address (E...), or @builder.eqx"
+              autocomplete="off"
+            >
+            <button class="btn btn-cyan btn-sm" type="submit">Search Ledger</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="clearSearchBtn" hidden>Clear</button>
+          </div>
+          <div class="omnibox-meta-row">
+            <div class="omnibox-chips">
+              <span>Quick queries:</span>
+              <button class="quick-chip" type="button" data-quick-query="0">Block #0</button>
+              <button class="quick-chip" type="button" data-quick-query="@builder.eqx">@builder.eqx</button>
+              <button class="quick-chip" type="button" data-quick-query="@equinox.eqx">@equinox.eqx</button>
+              <button class="quick-chip" type="button" data-open-sample-tx="swap">Inspect Sample Swap Tx</button>
+            </div>
+            <span id="expLastSync" style="font-family: var(--font-mono);">Initializing telemetry...</span>
+          </div>
+        </form>
+
+        <div id="explorerSearchOutWrap" hidden>
+          <div class="panel-header-flex" style="margin-top: 1rem; margin-bottom: 0.35rem;">
+            <span class="field-label" style="margin-bottom: 0;">Omnibox Result</span>
+            <button class="btn btn-cyan btn-sm" type="button" id="inspectSearchedTxBtn" hidden>Open in Tx Inspector &rarr;</button>
+          </div>
+          <pre id="explorerSearchResult" class="search-result-box" style="margin-top: 0;"></pre>
+        </div>
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" style="padding-top: 2rem;">
       <div class="container">
-        <!-- RPC Endpoint + Search Toolbar -->
-        <div class="explorer-toolbar">
-          <form id="rpcConfigForm">
-            <label class="field-label" for="rpcUrlInput">Custom HTTPS RPC Endpoint (Default from rpc.json)</label>
-            <div class="input-group">
-              <input
-                class="eqx-input"
-                id="rpcUrlInput"
-                type="url"
-                placeholder="https://equinox-core.onrender.com"
-                required
-              >
-              <button class="btn btn-primary btn-sm" type="submit">Connect RPC</button>
-              <button class="btn btn-ghost btn-sm" type="button" id="resetRpcBtn">Reset Default</button>
-            </div>
-          </form>
-
-          <form id="explorerSearchForm">
-            <label class="field-label" for="explorerSearchInput">Search Block Height / TxID / Address</label>
-            <div class="input-group">
-              <input
-                class="eqx-input"
-                id="explorerSearchInput"
-                type="text"
-                placeholder="Height (0), Hash/TxID, Address (E...), or @name.eqx"
-              >
-              <button class="btn btn-cyan btn-sm" type="submit">Search</button>
-            </div>
-          </form>
-        </div>
-
-        <pre id="explorerSearchResult" class="search-result-box" hidden></pre>
-
-        <!-- Auto-Refresh Controls -->
-        <div class="explorer-controls-row">
-          <span id="expLastSync" style="font-size: 0.85rem; color: var(--text-muted); font-family: var(--font-mono);">
-            Initializing telemetry...
-          </span>
-          <div class="cta-group" style="margin-bottom: 0;">
-            <button class="btn btn-cyan btn-sm" type="button" id="toggleAutoRefreshBtn">Auto-Refresh: 5s (ON)</button>
-            <button class="btn btn-secondary btn-sm" type="button" id="refreshNowBtn">Refresh Now</button>
-          </div>
-        </div>
-
-        <!-- Live Chain Stats -->
-        <div class="grid grid-3" style="margin-bottom: 1.75rem;">
+        <!-- Live Chain Telemetry Strip -->
+        <div class="explorer-stat-grid">
           <div class="stat-box">
             <div class="stat-label">Chain ID / Network</div>
             <div class="stat-value" id="statChainId">9333 (0x2475)</div>
@@ -158,82 +223,458 @@
             <div class="stat-value" id="statBestHeight">Standby</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Finalized Checkpoint (10-Block PoW)</div>
+            <div class="stat-label">Finalized (10-Block)</div>
             <div class="stat-value" id="statFinalized" style="color: var(--emerald);">—</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Active P2P Peers (Noise XX)</div>
+            <div class="stat-label">P2P Peers (Noise XX)</div>
             <div class="stat-value" id="statPeers" style="color: var(--cyan);">0</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Live Mempool Pending Tx</div>
+            <div class="stat-label">Mempool Pending</div>
             <div class="stat-value" id="statMempool">0 Pending</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">UTXO Set / Max Hard Cap</div>
+            <div class="stat-label">UTXO / 21M Cap</div>
             <div class="stat-value" id="statUtxo">21,000,000 EQX</div>
           </div>
         </div>
 
-        <!-- Latest Blocks Table -->
-        <div class="card card-gold" style="margin-bottom: 1.75rem;">
-          <div class="panel-header-flex">
-            <div>
-              <span class="section-eyebrow" style="margin-bottom: 0.2rem;">On-Chain Ledger</span>
-              <h2 class="card-title" style="margin-bottom: 0;">Latest Blocks</h2>
-            </div>
-            <span class="badge badge-gold">Argon2id PoW · 15s Target</span>
+        <!-- Sub-Navigation Tabs + Refresh Controls -->
+        <div class="exp-tabs-wrap">
+          <div class="exp-tabs-list" role="tablist" aria-label="Explorer Views">
+            <button
+              class="exp-tab-btn is-active"
+              id="tab-btn-ledger"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="tab-panel-ledger"
+              data-exp-tab="ledger"
+            >
+              <span>Live Ledger</span>
+              <span class="exp-tab-badge" id="badgeLedgerCount">0</span>
+            </button>
+            <button
+              class="exp-tab-btn"
+              id="tab-btn-builders"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-panel-builders"
+              data-exp-tab="builders"
+            >
+              <span>Builder &amp; Referral Leaderboard</span>
+              <span class="exp-tab-badge">0.10%</span>
+            </button>
+            <button
+              class="exp-tab-btn"
+              id="tab-btn-inspector"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-panel-inspector"
+              data-exp-tab="inspector"
+            >
+              <span>Tx Inspector</span>
+              <span class="exp-tab-badge">UTXO</span>
+            </button>
+            <button
+              class="exp-tab-btn"
+              id="tab-btn-mcp"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="tab-panel-mcp"
+              data-exp-tab="mcp"
+            >
+              <span>MCP &amp; Feature Gates</span>
+              <span class="exp-tab-badge">AI RPC</span>
+            </button>
           </div>
-          <div class="table-wrap" style="margin-bottom: 0;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Height</th>
-                  <th>Block Hash</th>
-                  <th>Timestamp</th>
-                  <th>Tx Count</th>
-                  <th>Nonce</th>
-                  <th>Finality Status</th>
-                </tr>
-              </thead>
-              <tbody id="latestBlocksBody">
-                <tr>
-                  <td colspan="6" class="empty-state-cell">
-                    Connecting to Equinox Testnet RPC...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+
+          <div class="cta-group" style="margin-bottom: 0;">
+            <button class="btn btn-cyan btn-sm" type="button" id="toggleAutoRefreshBtn">Auto-Refresh: 5s (ON)</button>
+            <button class="btn btn-secondary btn-sm" type="button" id="refreshNowBtn">Refresh Now</button>
           </div>
         </div>
 
-        <!-- Live Mempool Table -->
-        <div class="card card-cyan">
-          <div class="panel-header-flex">
-            <div>
-              <span class="section-eyebrow" style="margin-bottom: 0.2rem;">Unconfirmed Pool</span>
-              <h2 class="card-title" style="margin-bottom: 0;">Live Mempool (Pending Transactions)</h2>
+        <!-- TAB 1: LIVE LEDGER (Latest Blocks & Latest Transactions side-by-side) -->
+        <div class="exp-tab-panel is-active" id="tab-panel-ledger" role="tabpanel" aria-labelledby="tab-btn-ledger" data-exp-panel="ledger">
+          <div class="ledger-split-grid">
+            <!-- Latest Blocks Panel -->
+            <div class="card card-gold ledger-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="section-eyebrow" style="margin-bottom: 0.15rem;">On-Chain Ledger</span>
+                  <h2 class="card-title" style="margin-bottom: 0;">Latest Blocks</h2>
+                </div>
+                <span class="badge badge-gold">Argon2id PoW · 15s</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Height</th>
+                      <th>Block Hash</th>
+                      <th>Age / Time</th>
+                      <th>Txns</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="latestBlocksBody">
+                    <tr>
+                      <td colspan="5" class="empty-state-cell">Connecting to Equinox RPC...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-            <span class="badge badge-cyan">Auto-Refresh Every 5s</span>
+
+            <!-- Latest Transactions Panel (with Human-Readable Action Badges) -->
+            <div class="card card-cyan ledger-card">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Mempool &amp; Confirmed Feed</span>
+                  <h2 class="card-title" style="margin-bottom: 0;">Latest Transactions</h2>
+                </div>
+                <span class="badge badge-cyan" id="txFeedSourceBadge">Live Stream</span>
+              </div>
+
+              <div class="filter-pills" role="group" aria-label="Filter transactions by action type">
+                <button class="filter-pill is-active" type="button" data-tx-filter="all">All</button>
+                <button class="filter-pill" type="button" data-tx-filter="transfer">Transfer</button>
+                <button class="filter-pill" type="button" data-tx-filter="swap">AMM Swap</button>
+                <button class="filter-pill" type="button" data-tx-filter="faucet">Faucet Claim</button>
+                <button class="filter-pill" type="button" data-tx-filter="builder">Builder Fee</button>
+                <button class="filter-pill" type="button" data-tx-filter="pow">PoW Block</button>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>TxID</th>
+                      <th>Action</th>
+                      <th>Fee / Value</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="latestTxBody">
+                    <tr>
+                      <td colspan="4" class="empty-state-cell">Checking mempool &amp; recent blocks...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
           </div>
-          <div class="table-wrap" style="margin-bottom: 0;">
-            <table>
-              <thead>
-                <tr>
-                  <th>TxID</th>
-                  <th>Fee</th>
-                  <th>Byte Size</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="liveMempoolBody">
-                <tr>
-                  <td colspan="4" class="empty-state-cell">
-                    Checking live mempool...
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+        </div>
+
+        <!-- TAB 2: BUILDER & REFERRAL LEADERBOARD -->
+        <div class="exp-tab-panel" id="tab-panel-builders" role="tabpanel" aria-labelledby="tab-btn-builders" data-exp-panel="builders" hidden>
+          <div class="explorer-stat-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
+            <div class="stat-box">
+              <div class="stat-label">Tracked @builder.eqx Apps</div>
+              <div class="stat-value" id="bldTotalApps" style="color: var(--cyan);">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Attributed Volume (EQX)</div>
+              <div class="stat-value" id="bldTotalVolume">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Builder Transactions</div>
+              <div class="stat-value" id="bldTotalTxns" style="color: var(--text-primary);">—</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Builder Fee Pool (0.10% Share)</div>
+              <div class="stat-value" id="bldTotalFees" style="color: var(--emerald);">—</div>
+            </div>
+          </div>
+
+          <div class="card card-gold">
+            <div class="panel-header-flex">
+              <div>
+                <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Equinox Builder Codes · 10 bps Attribution</span>
+                <h2 class="card-title" style="margin-bottom: 0;">Builder &amp; Referral Leaderboard</h2>
+              </div>
+              <span class="badge badge-gold" id="builderFeedBadge">0.10% Fee Share · On-Chain @builder.eqx</span>
+            </div>
+
+            <div class="builder-toolbar">
+              <div class="input-group" style="flex: 1 1 280px;">
+                <input
+                  class="eqx-input"
+                  id="builderSearchInput"
+                  type="text"
+                  placeholder="Filter by @handle.eqx or app category..."
+                >
+              </div>
+              <div class="filter-pills" style="margin-bottom: 0;" role="group" aria-label="Sort builders">
+                <button class="filter-pill is-active" type="button" data-builder-sort="volume">Sort: Volume</button>
+                <button class="filter-pill" type="button" data-builder-sort="txns">Sort: Tx Count</button>
+                <button class="filter-pill" type="button" data-builder-sort="fees">Sort: Fees (0.10%)</button>
+              </div>
+            </div>
+
+            <div class="table-wrap" style="margin-bottom: 0.85rem;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Builder Handle (@builder.eqx)</th>
+                    <th>App / Vertical</th>
+                    <th>Volume (EQX)</th>
+                    <th>Tx Count</th>
+                    <th>Earned Fee (0.10%)</th>
+                    <th>Volume Share</th>
+                    <th>On-Chain Lookup</th>
+                  </tr>
+                </thead>
+                <tbody id="builderLeaderboardBody">
+                  <tr>
+                    <td colspan="8" class="empty-state-cell">Loading builder leaderboard...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p id="builderSourceNote" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0;">
+              Builder fees are settled atomically in the transaction output split (10 bps / 0.10% share). Click
+              <strong>Resolve</strong> on any row to query live <code>eqx_resolveName</code> and <code>eqx_getBalance</code> from your active RPC node.
+            </p>
+            <pre id="builderResolveOut" class="search-result-box" hidden></pre>
+          </div>
+        </div>
+
+        <!-- TAB 3: TX INSPECTOR -->
+        <div class="exp-tab-panel" id="tab-panel-inspector" role="tabpanel" aria-labelledby="tab-btn-inspector" data-exp-panel="inspector" hidden>
+          <div class="card card-cyan" style="margin-bottom: 1.25rem;">
+            <div class="panel-header-flex">
+              <div>
+                <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Deterministic UTXO &amp; Fee Split Decoder</span>
+                <h2 class="card-title" style="margin-bottom: 0;">Transaction Inspector (TXID or Raw Hex)</h2>
+              </div>
+              <span class="badge badge-cyan">Client-Side Decoder + Live RPC</span>
+            </div>
+
+            <form id="txInspectorForm">
+              <label class="field-label" for="txInspectorInput">Paste 64-char TXID, Raw Transaction Hex, or JSON Transaction Payload</label>
+              <textarea
+                class="inspector-textarea"
+                id="txInspectorInput"
+                placeholder="Paste a 64-char TXID (queries active RPC), raw hex payload (e.g. 45515831... or JSON hex), or load a sample below..."
+              ></textarea>
+              <div class="explorer-controls-row" style="margin-top: 0.85rem; margin-bottom: 0;">
+                <div class="omnibox-chips">
+                  <span>Load sample:</span>
+                  <button class="quick-chip" type="button" data-sample-tx="swap">AMM Swap + Builder Fee</button>
+                  <button class="quick-chip" type="button" data-sample-tx="transfer">Standard Transfer</button>
+                  <button class="quick-chip" type="button" data-sample-tx="faucet">Faucet Claim</button>
+                  <button class="quick-chip" type="button" data-sample-tx="pow">PoW Block Coinbase</button>
+                </div>
+                <div class="cta-group" style="margin-bottom: 0;">
+                  <button class="btn btn-ghost btn-sm" type="button" id="clearInspectorBtn">Clear</button>
+                  <button class="btn btn-cyan btn-sm" type="submit">Decode &amp; Inspect</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div id="txInspectorResult" hidden>
+            <!-- Summary Strip -->
+            <div class="inspector-summary-grid" id="inspectorSummaryGrid"></div>
+
+            <!-- Input UTXOs & Output Split -->
+            <div class="utxo-flow-grid">
+              <div class="card">
+                <div class="panel-header-flex" style="margin-bottom: 0.75rem;">
+                  <h3 class="card-title" style="margin-bottom: 0;">Input UTXOs (<span id="inspInCount">0</span>)</h3>
+                  <span class="badge" id="inspSigBadge">Signature Status</span>
+                </div>
+                <div id="inspSignatureBox" class="callout" style="margin-top: 0; margin-bottom: 0.9rem; padding: 0.75rem 0.9rem;"></div>
+                <div id="inspInputsList"></div>
+              </div>
+
+              <div class="card card-gold">
+                <div class="panel-header-flex" style="margin-bottom: 0.5rem;">
+                  <h3 class="card-title" style="margin-bottom: 0;">Output Split (<span id="inspOutCount">0</span>)</h3>
+                  <span class="badge badge-gold">User · LP · Builder · Protocol</span>
+                </div>
+                <div class="split-bar" id="inspSplitBar" aria-label="Output value split ratio"></div>
+                <div class="split-legend" id="inspSplitLegend"></div>
+                <div class="table-wrap" style="margin: 0;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Role</th>
+                        <th>Recipient</th>
+                        <th>Amount</th>
+                        <th>Share</th>
+                      </tr>
+                    </thead>
+                    <tbody id="inspOutputsBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Raw Decoded JSON -->
+            <div class="card">
+              <div class="panel-header-flex" style="margin-bottom: 0.5rem;">
+                <h3 class="card-title" style="margin-bottom: 0;">Decoded Transaction Payload</h3>
+                <button class="copy-btn" type="button" id="copyInspJsonBtn">Copy JSON</button>
+              </div>
+              <pre id="inspRawJson" class="search-result-box" style="margin-top: 0;"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: MCP & FEATURE GATES -->
+        <div class="exp-tab-panel" id="tab-panel-mcp" role="tabpanel" aria-labelledby="tab-btn-mcp" data-exp-panel="mcp" hidden>
+          <div class="mcp-grid">
+            <!-- Equinox MCP JSON-RPC Endpoint Guide -->
+            <div class="card card-cyan">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="section-eyebrow" style="margin-bottom: 0.15rem;">AI Agent Infrastructure</span>
+                  <h2 class="card-title" style="margin-bottom: 0;">Equinox MCP &amp; JSON-RPC 2.0 Guide</h2>
+                </div>
+                <span class="badge badge-cyan">Chain 9333 · JSON-RPC</span>
+              </div>
+              <p class="card-text" style="margin-bottom: 1rem;">
+                Connect autonomous AI agents, trading bots, and developer tools to Equinox Core via standard
+                JSON-RPC 2.0 or Model Context Protocol (MCP) wrappers. Your selected network endpoint updates the snippets below automatically.
+              </p>
+
+              <div class="cli-card">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">mcp.json — Agent Client Configuration</span>
+                  <button class="copy-btn" type="button" id="copyMcpConfigBtn">Copy Config</button>
+                </div>
+                <pre id="mcpConfigSnippet"></pre>
+              </div>
+
+              <div class="cli-card" style="margin-bottom: 0;">
+                <div class="cli-card-bar">
+                  <span class="cli-card-title">cURL — Verify Node &amp; Chain Telemetry</span>
+                  <button class="copy-btn" type="button" id="copyMcpCurlBtn">Copy cURL</button>
+                </div>
+                <pre id="mcpCurlSnippet"></pre>
+              </div>
+            </div>
+
+            <!-- Interactive Live JSON-RPC / MCP Console -->
+            <div class="card card-gold">
+              <div class="panel-header-flex">
+                <div>
+                  <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Interactive Sandbox</span>
+                  <h2 class="card-title" style="margin-bottom: 0;">Live JSON-RPC Tester</h2>
+                </div>
+                <span class="badge badge-gold" id="mcpConsoleEndpoint">RPC Ready</span>
+              </div>
+
+              <form id="mcpConsoleForm">
+                <label class="field-label" for="mcpMethodSelect">JSON-RPC Method</label>
+                <select class="eqx-input" id="mcpMethodSelect" style="width: 100%; margin-bottom: 0.75rem;">
+                  <option value="eqx_getMetrics">eqx_getMetrics — Live node, UTXO &amp; supply metrics</option>
+                  <option value="eqx_getRecentBlocks">eqx_getRecentBlocks — Latest Argon2id PoW blocks</option>
+                  <option value="eqx_getMempoolInfo">eqx_getMempoolInfo — Pending tx count &amp; min fee</option>
+                  <option value="eqx_getBlockByHeight">eqx_getBlockByHeight — Fetch block by height [0]</option>
+                  <option value="eqx_resolveName">eqx_resolveName — Resolve @name.eqx handle</option>
+                  <option value="eqx_getBalance">eqx_getBalance — Query address or @handle balance</option>
+                  <option value="eqx_getUtxos">eqx_getUtxos — List unspent UTXOs for address</option>
+                  <option value="eqx_verifyProof">eqx_verifyProof — Verify anchored SHA-256 document proof</option>
+                </select>
+
+                <label class="field-label" for="mcpParamsInput">Params (JSON Array)</label>
+                <input
+                  class="eqx-input"
+                  id="mcpParamsInput"
+                  type="text"
+                  value="[]"
+                  placeholder='[] or [0] or ["@builder.eqx"]'
+                  style="width: 100%; margin-bottom: 0.75rem;"
+                >
+
+                <div class="cta-group" style="margin-bottom: 0.75rem;">
+                  <button class="btn btn-primary btn-sm" type="submit">Execute RPC Call</button>
+                  <span id="mcpCallMeta" style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted); align-self: center;">
+                    Select a method and click Execute
+                  </span>
+                </div>
+              </form>
+
+              <pre id="mcpConsoleOutput" class="search-result-box" style="margin-top: 0; min-height: 185px;">// Live JSON-RPC 2.0 response will appear here...</pre>
+            </div>
+          </div>
+
+          <!-- MCP Tool Reference Table -->
+          <div class="card" style="margin-bottom: 1.5rem;">
+            <div class="panel-header-flex">
+              <div>
+                <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Agent Capabilities</span>
+                <h2 class="card-title" style="margin-bottom: 0;">Equinox MCP Tool &amp; RPC Reference</h2>
+              </div>
+              <span class="badge">Read + Broadcast Safe</span>
+            </div>
+            <div class="table-wrap" style="margin-bottom: 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>MCP Tool / RPC Method</th>
+                    <th>Params</th>
+                    <th>Scope</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>eqx_getMetrics</code></td>
+                    <td><code>[]</code></td>
+                    <td><span class="badge badge-emerald">Telemetry</span></td>
+                    <td>Returns tip height, finalized checkpoint, peer count, UTXO count, and circulating supply.</td>
+                  </tr>
+                  <tr>
+                    <td><code>eqx_resolveName</code></td>
+                    <td><code>["@builder.eqx"]</code></td>
+                    <td><span class="badge badge-cyan">Identity</span></td>
+                    <td>Resolves human-readable <code>@name.eqx</code> handles to canonical Base58Check <code>E...</code> addresses.</td>
+                  </tr>
+                  <tr>
+                    <td><code>eqx_getUtxos</code></td>
+                    <td><code>["E..."]</code></td>
+                    <td><span class="badge badge-cyan">UTXO State</span></td>
+                    <td>Lists spendable UTXOs (txid, vout, atomic satoshis) for deterministic transaction construction.</td>
+                  </tr>
+                  <tr>
+                    <td><code>eqx_getTransactionByHash</code></td>
+                    <td><code>["&lt;64-hex&gt;"]</code></td>
+                    <td><span class="badge badge-gold">Inspector</span></td>
+                    <td>Fetches inputs, output splits (User/LP/Builder/Protocol), and confirmation metadata.</td>
+                  </tr>
+                  <tr>
+                    <td><code>eqx_sendRawTransaction</code></td>
+                    <td><code>["&lt;signed-hex&gt;"]</code></td>
+                    <td><span class="badge badge-violet">Broadcast</span></td>
+                    <td>Broadcasts locally-signed transactions (with optional 0.10% builder fee output) to mempool.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Protocol Feature Gates & Upcoming Upgrades -->
+          <div class="card card-gold">
+            <div class="panel-header-flex">
+              <div>
+                <span class="section-eyebrow" style="margin-bottom: 0.15rem;">Protocol Consensus &amp; Runtime Upgrades</span>
+                <h2 class="card-title" style="margin-bottom: 0;">Feature Gates &amp; Roadmap Activation Status</h2>
+              </div>
+              <span class="badge badge-gold" id="featureGatesStatusBadge">Chain 9333 Gates</span>
+            </div>
+            <div class="grid grid-3" id="featureGatesGrid"></div>
           </div>
         </div>
       </div>
